@@ -374,6 +374,7 @@ final class RecordingViewModel {
                 } ?? true
 
                 if let error, !finishedCleanly || url == nil {
+                    AppDiagnostics.report(.record, error)
                     AppLogger.camera.error("RecordingViewModel: onRecordingFinished error=\(error.localizedDescription)")
                     if let url { try? FileManager.default.removeItem(at: url) }
                     self.errorMessage = error.localizedDescription
@@ -459,6 +460,7 @@ final class RecordingViewModel {
     func completePersistence(savedVideo: SwingVideo?, originalURL: URL) {
         cancelFinalizeWatchdog()
         guard let savedVideo else {
+            AppDiagnostics.report(.save)
             #if DEBUG
             DeviceProbe.event("save_failed", ["reason": "persistence_returned_nil"], ui: true)
             #endif
@@ -1034,6 +1036,7 @@ final class RecordingViewModel {
             ], ui: true)
             #endif
             Analytics.shared.track(.recordingFinalizeTimeout(swingCount: self.detectedSwings.count))
+            AppDiagnostics.report(.record)
             self.errorMessage = String(localized: "Finishing the recording took too long. Your clip is still here — tap Save to try again.", comment: "Error shown when the recording finalize step times out and the app recovers automatically")
             self.state = .reviewing
         }

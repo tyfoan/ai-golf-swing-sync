@@ -327,6 +327,7 @@ private extension ExportProgressView {
             // onDismiss before this completion arrived. Nothing to do.
             break
         case .failure(let error):
+            AppDiagnostics.report(.export, error)
             Analytics.shared.track(.exportFailed(
                 aspectRatio: layoutConfig?.aspectRatio,
                 reason: String(describing: error)

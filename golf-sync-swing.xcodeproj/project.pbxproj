@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		EB5E47040000000000000001 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = EB5E47040000000000000002 /* Sentry */; };
 		88B37B602F3FDF6700DDB85A /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 886500012F35A00100DB5D4D /* RevenueCat */; };
 		88B37B612F3FDF6700DDB85A /* RevenueCatUI in Frameworks */ = {isa = PBXBuildFile; productRef = 886500022F35A00100DB5D4D /* RevenueCatUI */; };
 		AE17A11D0000000000000001 /* AmplitudeSwift in Frameworks */ = {isa = PBXBuildFile; productRef = AE17A11D0000000000000003 /* AmplitudeSwift */; };
@@ -68,6 +69,7 @@
 			files = (
 				88B37B612F3FDF6700DDB85A /* RevenueCatUI in Frameworks */,
 				88B37B602F3FDF6700DDB85A /* RevenueCat in Frameworks */,
+				EB5E47040000000000000001 /* Sentry in Frameworks */,
 				AE17A11D0000000000000001 /* AmplitudeSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -143,6 +145,7 @@
 				88649A2A2F2C322400DB5D4D /* Sources */,
 				88649A2B2F2C322400DB5D4D /* Frameworks */,
 				88649A2C2F2C322400DB5D4D /* Resources */,
+				EB5E47040000000000000004 /* Upload Sentry symbols */,
 			);
 			buildRules = (
 			);
@@ -154,6 +157,7 @@
 			name = "golf-sync-swing";
 			packageProductDependencies = (
 				886500012F35A00100DB5D4D /* RevenueCat */,
+				EB5E47040000000000000002 /* Sentry */,
 				886500022F35A00100DB5D4D /* RevenueCatUI */,
 				AE17A11D0000000000000003 /* AmplitudeSwift */,
 			);
@@ -252,6 +256,7 @@
 			mainGroup = 88649A252F2C322400DB5D4D;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				EB5E47040000000000000003 /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
 				886500002F35A00100DB5D4D /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
 				AE17A11D0000000000000002 /* XCRemoteSwiftPackageReference "Amplitude-Swift" */,
 			);
@@ -290,6 +295,22 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		EB5E47040000000000000004 /* Upload Sentry symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = ("$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)",);
+			name = "Upload Sentry symbols";
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 1;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\n[ \"$CONFIGURATION\" = Release ] && [ \"$ACTION\" = install ] || exit 0\nif [ -z \"${SENTRY_AUTH_TOKEN:-}\" ]; then\n  echo \"warning: Sentry symbols not uploaded; supply SENTRY_AUTH_TOKEN at archive time or upload the archive dSYMs separately.\"\n  exit 0\nfi\nexport SENTRY_ORG=\"indie-sport-games\" SENTRY_PROJECT=\"golf-sync-swing-ios\"\n/usr/bin/env PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\" sentry-cli debug-files upload --type dsym --no-sources --wait \"$DWARF_DSYM_FOLDER_PATH/$DWARF_DSYM_FILE_NAME\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		88649A2A2F2C322400DB5D4D /* Sources */ = {
@@ -476,6 +497,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.3.4;
+				INFOPLIST_FILE = Config/AppInfo.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.tyfoan.golf-sync-swing";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -518,6 +540,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.3.4;
+				INFOPLIST_FILE = Config/AppInfo.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.tyfoan.golf-sync-swing";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -660,12 +683,20 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		EB5E47040000000000000003 /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/getsentry/sentry-cocoa.git";
+			requirement = {
+				kind = exactVersion;
+				version = 9.38.0;
+			};
+		};
 		886500002F35A00100DB5D4D /* XCRemoteSwiftPackageReference "purchases-ios-spm" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/RevenueCat/purchases-ios-spm.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 5.0.0;
+				minimumVersion = 5.78.0;
 			};
 		};
 		AE17A11D0000000000000002 /* XCRemoteSwiftPackageReference "Amplitude-Swift" */ = {
@@ -679,6 +710,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		EB5E47040000000000000002 /* Sentry */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EB5E47040000000000000003 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
+			productName = Sentry;
+		};
 		886500012F35A00100DB5D4D /* RevenueCat */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 886500002F35A00100DB5D4D /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
