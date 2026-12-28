@@ -496,7 +496,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.4;
+				MARKETING_VERSION = 1.3.6;
 				INFOPLIST_FILE = Config/AppInfo.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.tyfoan.golf-sync-swing";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -539,7 +539,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.4;
+				MARKETING_VERSION = 1.3.6;
 				INFOPLIST_FILE = Config/AppInfo.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.tyfoan.golf-sync-swing";
 				PRODUCT_NAME = "$(TARGET_NAME)";

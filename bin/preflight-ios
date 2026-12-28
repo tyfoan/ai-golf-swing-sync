@@ -30,14 +30,39 @@ objects = project.fetch('objects')
 groups = objects.values.select { |object| object['isa'] == 'PBXFileSystemSynchronizedRootGroup' }
 check(groups.map { |group| group['path'] }.sort == roots.sort, 'source roots changed; review shipping-input policy')
 check(groups.all? { |group| group['sourceTree'] == '<group>' }, 'external synchronized source root')
+# Only the audited archive phase is allowed. Check its complete definition,
+# including its one input and its attachment to the app (never a widget or test).
+scripts = objects.select { |_, v| v['isa'] == 'PBXShellScriptBuildPhase' }
+check(scripts.size == 1, 'expected only the reviewed Sentry dSYM phase')
+phase_id, phase = scripts.first
+expected_script = <<'SCRIPT'
+set -eu
+[ "$CONFIGURATION" = Release ] && [ "$ACTION" = install ] || exit 0
+if [ -z "${SENTRY_AUTH_TOKEN:-}" ]; then
+  echo "warning: Sentry symbols not uploaded; supply SENTRY_AUTH_TOKEN at archive time or upload the archive dSYMs separately."
+  exit 0
+fi
+export SENTRY_ORG="indie-sport-games" SENTRY_PROJECT="golf-sync-swing-ios"
+/usr/bin/env PATH="$PATH:/opt/homebrew/bin:/usr/local/bin" sentry-cli debug-files upload --type dsym --no-sources --wait "$DWARF_DSYM_FOLDER_PATH/$DWARF_DSYM_FILE_NAME"
+SCRIPT
+check(phase == {
+  'isa' => 'PBXShellScriptBuildPhase', 'name' => 'Upload Sentry symbols',
+  'shellScript' => expected_script, 'shellPath' => '/bin/sh', 'showEnvVarsInLog' => '0',
+  'inputPaths' => ['$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)'],
+  'outputPaths' => [], 'files' => [], 'runOnlyForDeploymentPostprocessing' => '1',
+  'alwaysOutOfDate' => '1', 'buildActionMask' => '2147483647'
+}, 'Sentry archive script or its inputs changed; review before shipping')
+owners = objects.values.flat_map { |v| [v['name']] * Array(v['buildPhases']).count(phase_id) }
+check(owners == [app], 'Sentry phase must run once on the main app only')
+
 objects.each_value do |object|
-  check(!%w[PBXShellScriptBuildPhase XCLocalSwiftPackageReference].include?(object['isa']), 'new script/local package needs a shipping-input review')
+  check(object['isa'] != 'XCLocalSwiftPackageReference', 'new script/local package needs a shipping-input review')
   check(!object.key?('baseConfigurationReference'), 'new xcconfig needs a shipping-input review')
   next unless object['isa'] == 'PBXBuildFile' && object['fileRef']
   reference = objects.fetch(object['fileRef'])
   check(%w[SDKROOT BUILT_PRODUCTS_DIR].include?(reference['sourceTree']), 'explicit external file enters a build phase')
 end
-shipping = roots + [project_path, 'bin']
+shipping = roots + [project_path, 'bin', 'Config']
 unless config_only
   branch = ENV.fetch('ASC_RELEASE_BRANCH', 'main')
   check(run('git', 'branch', '--show-current').strip == branch, 'unexpected release branch')
@@ -58,6 +83,13 @@ check(target && target['productType'] == 'com.apple.product-type.application', '
 release = project_settings.merge(settings_for.call(target, 'Release'))
 debug = settings_for.call(target, 'Debug')
 check(release['PRODUCT_BUNDLE_IDENTIFIER'] == bundle, 'wrong bundle identifier')
+info = 'Config/AppInfo.plist'
+check(release['INFOPLIST_FILE'] == info && debug['INFOPLIST_FILE'] == info, 'unreviewed Info.plist')
+check(File.file?(info) && !File.symlink?(info) && !File.symlink?('Config'), 'expected local app configuration')
+check(config_only || !run('git', 'ls-files', '--', info).empty?, 'app configuration must be tracked')
+config = plist(info)
+check(config.keys == ['SentryDSN'] && config['SentryDSN'].match?(%r{\Ahttps://[a-f0-9]+@o\d+\.ingest\.de\.sentry\.io/4512676013146192\z}),
+      'unexpected application settings or Sentry routing')
 check(release['DEVELOPMENT_TEAM'] == 'J2R9272WYX', 'wrong signing team')
 check(release['SDKROOT'] == 'iphoneos', 'Release SDK must be iphoneos')
 check(release['CODE_SIGNING_ALLOWED'] != 'NO' && release['CODE_SIGNING_REQUIRED'] != 'NO', 'signing disabled')
