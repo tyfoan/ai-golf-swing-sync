@@ -25,8 +25,10 @@ struct ComparisonJourney: View {
             scanning(video)
         case .manual(let video):
             ImpactEditor(video: video, marker: nil, onSave: flow.match, onCancel: { dismiss() })
-        case .matching(let swing):
-            waiting.task { await flow.findReference(for: swing, in: context) }
+        case .choosingAngle(let swing):
+            ComparisonAnglePicker(swing: swing, onSelect: flow.chooseAngle, onCancel: { dismiss() })
+        case .matching:
+            waiting.task { await flow.findReference(in: context) }
         case .playing(let pair):
             ComparisonView(pair: pair)
         case .upgrade(let source, let pair):

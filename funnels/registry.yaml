@@ -61,7 +61,7 @@ funnels:
     effective_from:
       app_version: "1.3.6"
       build_number: "TBD"
-    source_revision: "worktree@a87957f3ed9b41ed03d066c6d365003d8047df1d (unreleased)"
+    source_revision: "worktree@f402ff4b24186a44e3a71e178a0db9270a5f1352 (unreleased)"
     steps:
     - onboarding_started
     - video_imported
@@ -69,6 +69,8 @@ funnels:
     notes: >-
       Photos branch only. video_imported means a playable local file and SwiftData record, not a detected swing.
       import_analysis.outcome=detected|empty|skipped|failed. impact_marked.action=added|corrected tracks manual recovery.
+      Automatic pro comparison asks for the camera angle after impact unless already saved for that recording.
+      Neither choosing an angle nor opening the player counts as playback. Explicit pairings skip the choice.
       The recording branch remains activation_chain; swing_saved.count=0 is not a detection.
 - name: aha_moment
   type: conversion
@@ -156,7 +158,7 @@ funnels:
   notes: Post-ship. Recognised revenue comes from RevenueCat's server-side Amplitude integration (rc_* events); the client-side
     revenue reporter and Analytics.record(revenue) were removed on 2026-10-21 after the lifetime crash loop.
 synced_at: '2026-12-28'
-source_revision: "worktree@a87957f3ed9b41ed03d066c6d365003d8047df1d (unreleased)"
+source_revision: "worktree@f402ff4b24186a44e3a71e178a0db9270a5f1352 (unreleased)"
 ingestion_verification:
   status: unverified
   checked_at: '2026-12-28'

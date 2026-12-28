@@ -78,13 +78,17 @@ struct HistoryView: View {
     private func historyRow(_ video: SwingVideo) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             NavigationLink(value: video) { VideoHistoryRow(video: video) }
-            Button {
-                navigationPath.append(ComparisonRequest.saved(video))
-            } label: {
-                ProComparisonLabel(video: video)
+            HStack {
+                Button {
+                    navigationPath.append(ComparisonRequest.saved(video))
+                } label: {
+                    ProComparisonLabel(video: video)
+                }
+                .font(.subheadline.bold())
+                .buttonStyle(.borderless)
+                Spacer(minLength: 4)
+                SavedAngleMenu(video: video)
             }
-            .font(.subheadline.bold())
-            .buttonStyle(.borderless)
             .padding(.vertical, 4)
         }
     }
@@ -105,6 +109,7 @@ struct HistoryView: View {
         for index in offsets {
             let video = videos[index]
             VideoStorageService.shared.deleteVideo(at: video.localURL)
+            VideoAngles()[video] = nil
             modelContext.delete(video)
         }
         pendingDeleteOffsets = nil

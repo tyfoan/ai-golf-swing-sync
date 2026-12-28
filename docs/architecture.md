@@ -221,7 +221,8 @@ Compare or History → Photos picker → PickedMovie → VideoImportService → 
   → VideoFileFrameReader (upright, source PTS) → DetectionOrchestrator
   → ImpactMarkers → first usable swing, or ImpactEditor → one confirmed impact
 History row / recording player / selected swing → ComparisonFlow
-  → chosen second swing or first available seeded pro in catalog order
+  → explicit pair OR saved camera angle / ComparisonAnglePicker (one tap)
+  → automatic matches: first usable reference for that angle in ProSwingCatalog order
   → ComparisonPair → FirstComparisonAccess → ComparisonView
   → ComparisonCompositionBuilder → one AVPlayer with impact-aligned tracks
 ```
@@ -231,6 +232,18 @@ History even if analysis is skipped or no swing is found. Marking or correcting 
 personal impact saves the marker identity and rebuilds the alignment used for
 playback and export. The full three-handle SwingEditorSheet remains available in
 the recording player.
+
+Compare and automatic matching use the same two ordered groups in `ProSwingCatalog`.
+If a clip is unavailable, the next match must be from the same camera angle.
+The first automatic match for a recording shows its impact frame and both
+`GolferStance` silhouettes. `VideoAngles` stores the choice locally by recording
+UUID; History can change it or clear it on deletion. No model or schema change.
+An explicit second swing takes precedence without changing the saved angle.
+
+Seed version 7 refreshes thumbnails at the catalog times, reuses active records
+and removes only the retired bundled paths from SwiftData. After saving, it clears
+their cached copies in `Documents/Videos/Pros`. The app target excludes those 13
+MP4s; their source files remain available for the original 19-clip review.
 
 ### Export Flow
 ```

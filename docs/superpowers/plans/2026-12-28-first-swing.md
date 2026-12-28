@@ -48,3 +48,11 @@ iOS 26.1+, existing SwiftData schema, no new dependencies, no new AI, products o
 - Xcode 27.2, iPhone 17 simulator on iOS 26.1: full scheme passed (12 tests in the unit target and one UI test). The build uses the existing test targets. The UI test stops at picker cancellation and never selects a personal asset.
 - A separate local XCUITest against the Release executable on an isolated simulator imported the project demo and a synthetic video from Photos. Verified manual marking and correction, playback, History replay, a personal pair, and the second-video pro gate. SDK traffic was disabled. Also checked Russian and Ukrainian layouts.
 - Detection-to-comparison routing tested with supplied clip times. Physical-device Vision accuracy, recording, real store transactions, live event delivery and the 10/30 outcome remain unverified. No archive or upload.
+
+## Follow-up · camera angle matching · 28/12/2026
+
+- [x] Limit the app and builder to six reviewed clips. Keep the 13 excluded originals accessible for audit. Check both app bundles and preserve all six timing records.
+- [x] Show two ordered groups using GolferStance. Prefer Charley Hull face-on and Rory McIlroy down the line. Never substitute a different angle on failure.
+- [x] Offer an illustrated, one-tap choice after automatic or manual impact. Remember the choice by recording, allow correction in History and skip the prompt for explicit pairs.
+- [x] Check a version 6 → 7 seed upgrade including one personal record and a missing pro file, preserving active IDs and refreshing the thumbnails at the selected frames.
+- [x] Exercise the real picker on a clean Release simulator install, the explicit-reference and before/after paths, replay and correction. Verify Russian and Ukrainian layouts.

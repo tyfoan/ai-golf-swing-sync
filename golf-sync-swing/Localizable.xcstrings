@@ -23966,6 +23966,83 @@
         }
       }
     },
+    "Which angle matches your video?" : {
+      "comment" : "Choose the camera angle for matching an imported swing with a pro.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus welcher Perspektive wurde dein Video aufgenommen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desde qué ángulo se grabó tu vídeo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous quel angle ta vidéo a-t-elle été filmée ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da quale angolazione è stato girato il video?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画の撮影アングルはどちらですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어느 각도에서 촬영한 영상인가요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De que ângulo seu vídeo foi gravado?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С какого ракурса снято видео?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från vilken vinkel filmades din sving?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วิดีโอของคุณถ่ายจากมุมไหน"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З якого ракурсу знято відео?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的视频是从哪个角度拍摄的？"
+          }
+        }
+      }
+    },
     "You" : {
       "comment" : "Label on a comparison pane that shows the user's own swing",
       "localizations" : {

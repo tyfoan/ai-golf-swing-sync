@@ -57,7 +57,7 @@ final class VideoImportTests: XCTestCase {
         XCTAssertEqual(adjusted.contactTime, 5)
     }
 
-    func testDetectedImpactOpensComparisonAndKeepsOnlyValidMarkers() async throws {
+    func testDetectedImpactOffersAngleChoiceForTheFirstValidMarker() async throws {
         let context = try library()
         let url = try XCTUnwrap(Bundle.main.url(forResource: "tiger-woods-driver", withExtension: "mp4"))
         let video = try await VideoImportService().importVideo(from: url, into: context)
@@ -70,10 +70,42 @@ final class VideoImportTests: XCTestCase {
         XCTAssertEqual(video.swings.count, 1)
         let flow = ComparisonFlow()
         await flow.start(.saved(video), in: context)
-        guard case .matching(let swing) = flow.step else { return XCTFail("Expected automatic match") }
+        guard case .choosingAngle(let swing) = flow.step else { return XCTFail("Expected an angle choice") }
         XCTAssertEqual(swing.range.contactTime, 1)
         XCTAssertEqual(swing.range.endTime, video.duration)
         XCTAssertTrue(swing.marker.isAutoDetected)
+    }
+
+    func testReseedingRetiresOnlyOldProCopiesAndKeepsThePersonalLibrary() async throws {
+        let context = try library()
+        let root = SwingVideo.documentsDirectory
+        let retired = "tiger-woods-wedge.mp4"
+        let personal = SwingVideo(localURL: root.appendingPathComponent("Videos/\(retired)"), duration: 5, fps: 30)
+        let old = SwingVideo(localURL: root.appendingPathComponent("Videos/Pros/\(retired)"), duration: 5, fps: 30)
+        context.insert(personal)
+        context.insert(old)
+        try context.save()
+
+        _ = try await ProSwingSeeder.reference(for: .faceOn, in: context)
+        let videos = try ModelContext(context.container).fetch(FetchDescriptor<SwingVideo>())
+        XCTAssertEqual(videos.filter { !$0.isPro }.map(\.id), [personal.id])
+        let references = videos.filter(\.isPro)
+        XCTAssertEqual(references.count, 6)
+        XCTAssertFalse(references.contains { $0.localURL.lastPathComponent == retired })
+        XCTAssertTrue(references.allSatisfy { $0.fileExists && ComparisonSwing.first(in: $0) != nil })
+        XCTAssertNil(Bundle.main.url(forResource: "tiger-woods-wedge", withExtension: "mp4"))
+    }
+
+    func testMissingFirstChoiceFallsBackOnlyWithinTheSelectedAngle() async throws {
+        let context = try library()
+        _ = try await ProSwingSeeder.reference(for: .downTheLine, in: context)
+        let videos = try context.fetch(FetchDescriptor<SwingVideo>())
+        let remaining = videos.filter { $0.proDisplayName != "Rory McIlroy" }
+        let fallback = ProSwingCatalog.references(for: .downTheLine, in: remaining)
+        XCTAssertEqual(fallback.first?.video.proDisplayName, "Bryson DeChambeau")
+        let frontOnly = videos.filter { $0.proDisplayName == "Charley Hull" }
+        XCTAssertFalse(frontOnly.isEmpty)
+        XCTAssertTrue(ProSwingCatalog.references(for: .downTheLine, in: frontOnly).isEmpty)
     }
 
     private func library() throws -> ModelContext {

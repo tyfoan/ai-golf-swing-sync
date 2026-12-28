@@ -71,7 +71,7 @@ final class SwingVideo {
         localURLString.hasPrefix(ProSwingSeeder.proPathPrefix)
     }
 
-    /// Catalog entry for a pro swing; nil for user recordings.
+    /// Active catalog entry; nil for personal footage and retired references.
     /// Looked up by bundle filename (the file's basename on disk).
     var proDescriptor: ProSwingDescriptor? {
         guard isPro else { return nil }
@@ -84,11 +84,7 @@ final class SwingVideo {
         proDescriptor?.displayName
     }
 
-    var proClub: String? {
-        guard isPro else { return nil }
-        let basename = localURL.deletingPathExtension().lastPathComponent
-        return ProSwingCatalog.all.first { $0.bundleFilename == basename }?.club
-    }
+    var proClub: String? { proDescriptor?.club }
 
     // MARK: - Init
 

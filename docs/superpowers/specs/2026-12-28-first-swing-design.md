@@ -36,3 +36,19 @@ prices. No upload or publication. The 19 GolfDB/YouTube clips need evidence of
 commercial redistribution rights or cleared replacements before review. Source
 provenance and model licensing do not establish those rights. Flag the incorrect
 launch checklist and keep the existing catalog unchanged pending evidence.
+
+## 28/12/2026 amendment — match the camera angle
+
+**Status:** accepted for items 1–3 of the video audit recommendation
+(“давай сделай 1, 2, 3 / остальное уже сделано”). **Implementation:** [PR #21](https://github.com/tyfoan/ai-golf-swing-sync/pull/21), unreleased.
+
+The first catalog entry could match a rear view with a face-on swing.
+This supersedes only the catalog freeze and angle-blind default above:
+keep 6–8 clear single-view references, group by face-on vs down the line,
+and let the user pick the angle in one tap on import. Do not infer it with AI.
+No changes to detection, impact timestamps, playback or distribution terms.
+
+Implementation choices (not separately specified by the owner): three per view,
+using the existing framing silhouettes after impact is known. Remember the angle
+per recording for fast replays, with correction in History. Explicit pairs bypass
+matching. See [data flow](../../architecture.md#video-import-and-comparison).

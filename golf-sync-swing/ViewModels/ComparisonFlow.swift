@@ -16,7 +16,8 @@ final class ComparisonFlow {
         case loading
         case scanning(SwingVideo)
         case manual(SwingVideo)
-        case matching(ComparisonSwing)
+        case choosingAngle(ComparisonSwing)
+        case matching(ComparisonSwing, GolferStance)
         case upgrade(PaywallSource, ComparisonPair)
         case playing(ComparisonPair)
         case unavailable(String)
@@ -24,6 +25,11 @@ final class ComparisonFlow {
 
     private(set) var step: Step = .loading
     private var companion: ComparisonSwing?
+    private let angles: VideoAngles
+
+    init(defaults: UserDefaults = .standard) {
+        angles = VideoAngles(defaults: defaults)
+    }
 
     func start(_ request: ComparisonRequest, in context: ModelContext) async {
         guard case .loading = step else { return }
@@ -35,7 +41,7 @@ final class ComparisonFlow {
             companion = selected
             useSavedVideo(video)
         case .automatic(let swing):
-            step = .matching(swing)
+            match(swing)
         case .pair(let pair):
             present(pair)
         }
@@ -91,15 +97,25 @@ final class ComparisonFlow {
     }
 
     func match(_ swing: ComparisonSwing) {
-        guard let companion else { step = .matching(swing); return }
+        guard let companion else {
+            step = angles[swing.video].map { .matching(swing, $0) } ?? .choosingAngle(swing)
+            return
+        }
         let pair = companion.video.isPro
             ? ComparisonPair(first: swing, second: companion)
             : ComparisonPair(first: companion, second: swing)
         present(pair)
     }
 
-    func findReference(for swing: ComparisonSwing, in context: ModelContext) async {
-        let pro = try? await ProSwingSeeder.reference(in: context)
+    func chooseAngle(_ stance: GolferStance) {
+        guard case .choosingAngle(let swing) = step else { return }
+        angles[swing.video] = stance
+        step = .matching(swing, stance)
+    }
+
+    func findReference(in context: ModelContext) async {
+        guard case .matching(let swing, let stance) = step else { return }
+        let pro = try? await ProSwingSeeder.reference(for: stance, in: context)
         guard !Task.isCancelled else { return }
         guard let pro else {
             AppDiagnostics.report(.sync)

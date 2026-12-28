@@ -124,8 +124,7 @@ struct HomeView: View {
 
 private extension HomeView {
     var pros: [SwingVideo] {
-        // Seed order is catalog order; the first card is also the default opponent.
-        videos.reversed().filter { $0.isPro && !$0.swings.isEmpty }
+        videos.filter { $0.proDescriptor != nil && !$0.swings.isEmpty }
     }
 
     var groups: [VideoDateGroup] {

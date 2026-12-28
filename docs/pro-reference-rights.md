@@ -5,7 +5,7 @@ license or a determination that no license exists. Do not submit while unresolve
 
 The local exported **1.3.6 (1)** IPA from `a87957f3` (SHA-256
 `5aead16ac8cb76b2ab6d025a56bc84ed91e09a84dac7aee0be892568d9ad9bc3`)
-matches the 28/12 upload record. All 19 MP4s match
+matches the 28/12 upload record. All 19 MP4s in that version match
 [`Resources/ProSwings`](../golf-sync-swing/Resources/ProSwings) byte for byte.
 [Catalog](../golf-sync-swing/Models/ProSwingCatalog.swift) and [changelog](changelog.md)
 identify the reference set and GolfDB/YouTube origin. Dataset annotations, a
@@ -19,6 +19,12 @@ establish permission to redistribute that footage in a commercial app.
 | brooke-henderson-iron, charley-hull-driver, dustin-johnson-fairway, hyo-joo-kim-driver | Not found |
 | inbee-park-driver, justin-rose-driver, lexi-thompson-driver, lydia-ko-driver | Not found |
 | michelle-wie-driver, minjee-lee-driver, phil-mickelson-wedge | Not found |
+
+The unreleased target retains **six** of the above: charley-hull-driver,
+minjee-lee-driver and tiger-woods-driver (face-on); rory-mcilroy-driver,
+bryson-dechambeau-driver and bubba-watson-iron (down the line).
+The other 13 MP4s are preserved on disk but excluded from the app target.
+This change does not revise the rights inventory for the uploaded binary.
 
 The IPA also contains ten other movies from `DemoVideos` (demo1–4 and swing1–6).
 Inventory those separately; a Debug-only entry point does not exclude resources.

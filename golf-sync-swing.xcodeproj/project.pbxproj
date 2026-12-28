@@ -44,9 +44,34 @@
 		88649EEC2F32386700DB5D4D /* project_spec.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = project_spec.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		24F1176A9875DE2804D03DA7 /* Archived pro clips excluded from golf-sync-swing */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Resources/ProSwings/adam-scott-driver.mp4",
+				"Resources/ProSwings/brooke-henderson-iron.mp4",
+				"Resources/ProSwings/dustin-johnson-fairway.mp4",
+				"Resources/ProSwings/hyo-joo-kim-driver.mp4",
+				"Resources/ProSwings/inbee-park-driver.mp4",
+				"Resources/ProSwings/justin-rose-driver.mp4",
+				"Resources/ProSwings/lexi-thompson-driver.mp4",
+				"Resources/ProSwings/lydia-ko-driver.mp4",
+				"Resources/ProSwings/michelle-wie-driver.mp4",
+				"Resources/ProSwings/phil-mickelson-wedge.mp4",
+				"Resources/ProSwings/rickie-fowler-driver.mp4",
+				"Resources/ProSwings/tiger-woods-wedge.mp4",
+				"Resources/ProSwings/tony-finau-iron.mp4",
+			);
+			target = 88649A2D2F2C322400DB5D4D /* golf-sync-swing */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		88649A302F2C322400DB5D4D /* golf-sync-swing */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				24F1176A9875DE2804D03DA7 /* Archived pro clips excluded from golf-sync-swing */,
+			);
 			path = "golf-sync-swing";
 			sourceTree = "<group>";
 		};
