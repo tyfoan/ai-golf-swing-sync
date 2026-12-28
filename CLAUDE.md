@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## iOS product hypotheses
+
+Before planning or changing iOS product flows, monetization or analytics, or revisiting a hypothesis, read and follow `.agents/skills/indie-hypothesis/SKILL.md` in this repository only. Use the `own_comparison_played` outcome for PR #21. With only opens, an unreleased build or too few eligible users, the only valid decision is **insufficient evidence**.
+
 ## Project Overview
 
 Golf Sync Swing is an iOS app for golf swing video comparison with automatic motion sync. The core feature is **automatic detection of swing** and **synchronized playback** of two videos aligned at the point of ball contact.
