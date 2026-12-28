@@ -12,9 +12,15 @@ struct ComparisonJourney: View {
             StageBackdrop()
             content
         }
-        .toolbar(.hidden, for: .navigationBar, .tabBar)
+        .toolbar(navigationBarVisibility, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
         .preferredColorScheme(.light)
         .task { await flow.start(request, in: context) }
+    }
+
+    private var navigationBarVisibility: Visibility {
+        if case .choosingAngle = flow.step { return .visible }
+        return .hidden
     }
 
     @ViewBuilder private var content: some View {
@@ -26,7 +32,7 @@ struct ComparisonJourney: View {
         case .manual(let video):
             ImpactEditor(video: video, marker: nil, onSave: flow.match, onCancel: { dismiss() })
         case .choosingAngle(let swing):
-            ComparisonAnglePicker(swing: swing, onSelect: flow.chooseAngle, onCancel: { dismiss() })
+            ComparisonAnglePicker(swing: swing, onSelect: flow.chooseAngle)
         case .matching:
             waiting.task { await flow.findReference(in: context) }
         case .playing(let pair):

@@ -4,13 +4,12 @@ import SwiftUI
 struct ComparisonAnglePicker: View {
     let swing: ComparisonSwing
     let onSelect: (GolferStance) -> Void
-    let onCancel: () -> Void
     @State private var frame: UIImage?
 
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                heading
+                question
                 preview
                 choices
             }
@@ -18,22 +17,17 @@ struct ComparisonAnglePicker: View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
-        .defaultScrollAnchor(.center, for: .alignment)
+        .navigationTitle("Compare with a pro")
+        .navigationBarTitleDisplayMode(.inline)
         .task(id: swing.id) { await loadFrame() }
     }
 
-    private var heading: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Compare with a pro").font(.subheadline.bold())
-                Spacer()
-                Button("Cancel", action: onCancel).frame(minHeight: 44)
-            }
-            Text("Which angle matches your video?")
-                .font(.title.bold())
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(Color.pineGreen)
+    private var question: some View {
+        Text("Which angle matches your video?")
+            .font(.title.bold())
+            .foregroundStyle(Color.pineGreen)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var preview: some View {

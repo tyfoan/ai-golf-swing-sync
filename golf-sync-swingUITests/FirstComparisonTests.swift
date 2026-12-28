@@ -19,6 +19,23 @@ final class FirstComparisonTests: XCTestCase {
         expectComparison("Charley Hull", in: app)
     }
 
+    func testBackFromAnglePickerReturnsToHistoryWithoutSavingAnAngle() {
+        let app = launchHistory()
+        let compare = app.buttons["Compare with a pro"].firstMatch
+        compare.tap()
+        let angle = app.buttons["comparison.angle.faceOn"]
+        XCTAssertTrue(angle.waitForExistence(timeout: 5))
+        let back = app.navigationBars.buttons.firstMatch
+        guard back.wait(for: \.isHittable, toEqual: true, timeout: 5) else {
+            return XCTFail("No navigation bar action to leave the angle picker")
+        }
+        back.tap()
+        XCTAssertTrue(compare.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        XCTAssertFalse(app.buttons["history.angle"].firstMatch.exists)
+        compare.tap()
+        XCTAssertTrue(angle.waitForExistence(timeout: 5))
+    }
+
     private func launchHistory() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
