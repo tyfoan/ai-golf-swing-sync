@@ -188,6 +188,7 @@ struct SettingsView: View {
                 ? String(localized: "Premium access restored successfully.", comment: "Confirmation after Restore Purchases finds an active premium entitlement")
                 : String(localized: "No previous purchases found.", comment: "Result of Restore Purchases when no prior purchase is associated with the user's Apple ID")
         } catch {
+            AppDiagnostics.report(.restore, error)
             restoreMessage = String(localized: "Restore failed: \(error.localizedDescription)", comment: "Restore Purchases failure — placeholder is the system-provided error description")
         }
     }

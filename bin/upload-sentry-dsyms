@@ -1,0 +1,19 @@
+#!/bin/bash
+# Manual fallback after an Xcode GUI archive. Never upload source bundles.
+set -euo pipefail
+if [ "$#" -ne 1 ]; then echo "Usage: $0 App.xcarchive" >&2; exit 64; fi
+archive=$1
+bundle=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleIdentifier' "$archive/Info.plist")
+if [ "$bundle" != "com.tyfoan.golf-sync-swing" ]; then
+    echo "Unexpected bundle identifier; refusing symbol upload." >&2
+    exit 65
+fi
+export SENTRY_ORG="indie-sport-games" SENTRY_PROJECT="golf-sync-swing-ios"
+args=(--type dsym --no-sources --wait)
+if [ "${SENTRY_DSYM_DRY_RUN:-0}" = 1 ]; then args+=(--no-upload); fi
+test -d "$archive/dSYMs"
+if [ -n "${SENTRY_AUTH_TOKEN:-}" ]; then
+    exec sentry-cli debug-files upload "${args[@]}" "$archive/dSYMs"
+fi
+# Outside the build sandbox, the signed-in Sentry CLI can use its existing session.
+exec sentry debug-files upload "${args[@]}" "$archive/dSYMs"

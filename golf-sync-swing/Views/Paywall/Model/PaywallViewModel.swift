@@ -90,9 +90,13 @@ final class PaywallViewModel {
         do {
             let result = try await purchases.purchase(package: plan.package)
             if result.userCancelled { return .cancelled }
+            if result.customerInfo.entitlements[entitlementID]?.isActive != true {
+                AppDiagnostics.report(.purchase)
+            }
             await PurchaseService.shared.refreshStatus()
             return .succeeded(purchaseRecord(for: plan, customerInfo: result.customerInfo))
         } catch {
+            AppDiagnostics.report(.purchase, error)
             AppLogger.general.error("Paywall: purchase failed — \(error.localizedDescription)")
             return .failed(String(
                 localized: "Couldn't complete purchase.",
@@ -125,6 +129,7 @@ final class PaywallViewModel {
             }
             return .noActiveEntitlement
         } catch {
+            AppDiagnostics.report(.restore, error)
             AppLogger.general.error("Paywall: restore failed — \(error.localizedDescription)")
             return .failed(String(
                 localized: "Restore failed. Check your connection.",

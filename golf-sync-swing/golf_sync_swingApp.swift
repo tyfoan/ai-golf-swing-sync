@@ -22,6 +22,7 @@ struct golf_sync_swingApp: App {
     private static let crashReporter = CrashDiagnosticsReporter()
 
     init() {
+        if !ActivationPreview.isEnabled { AppDiagnostics.start() }
         let schema = Schema(versionedSchema: SchemaV1.self)
 
         if let container = try? ModelContainer(
@@ -31,6 +32,7 @@ struct golf_sync_swingApp: App {
         ) {
             self.sharedModelContainer = container
         } else {
+            AppDiagnostics.report(.open)
             AppLogger.general.error("Persistent storage failed — falling back to in-memory")
             let fallbackContainer: ModelContainer
             do {

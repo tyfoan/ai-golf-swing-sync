@@ -1,0 +1,63 @@
+schema_version: 1
+
+app:
+  id: "golf-sync-swing"
+  display_name: "Golf AI"
+  targets:
+    - { id: "ios", platform: "ios", application_id: "com.tyfoan.golf-sync-swing", release_train: "ios-main" }
+
+sentry:
+  organization: "indie-sport-games"
+  sdk: { package: "getsentry/sentry-cocoa", version: "9.38.0", product: "Sentry", distribution: "binary-xcframework" }
+  projects:
+    - { slug: "golf-sync-swing-ios", release_trains: ["ios-main"] }
+  environments: ["development", "production"]
+  release_format: "<application-id>@<version>+<build>"
+  pii_mode: "strict"
+  gate: "Activation preview, UI automation and XCTest excluded. MetricKit remains separate."
+  optional_products: { replay: "disabled", tracing: "disabled", profiling: "disabled", logs: "disabled" }
+
+remote_configuration:
+  project_url: "https://indie-sport-games.sentry.io/settings/projects/golf-sync-swing-ios/"
+  ingestion:
+    status: "verified"
+    sdk_origin: true
+    environment: "development"
+    process: "golf-sync-swing"
+    release: "com.tyfoan.golf-sync-swing@1.3.4+1"
+    event_id: "e86329d99f694d5d9c70a45a182f9a52"
+    crash_event_id: "6740e3d67e7147b39f8265111bfad79c"
+    issue_status: "ignored-after-verification"
+    simulator_dsym_uuids: ["1ee462d3-02e3-33fb-93e5-2ebf527c7506","7365967e-b5c2-30f3-86b8-c1fd84a7a8c2"]
+  server_privacy:
+    status: "verified"
+    default_scrubbing: true
+    advanced_scrubbing: true
+    scrub_ip_addresses: true
+    raw_crash_report_storage: false
+    sensitive_field_count: 41
+  workflows:
+    - { id: "1666158", name: "Production fatal: new or regressed issue", enabled: true, environment: "production", delivery: "implemented-not-verified" }
+
+baseline:
+  initialization: { status: "verified", evidence: "golf-sync-swing/golf_sync_swingApp.swift; sentry.cocoa on iOS 26.1 simulator" }
+  privacy_scrubbing: { status: "verified", evidence: "Latest two SDK events: empty user and geo, no request, extra or breadcrumbs. Relay removes user.geo.*." }
+  crash_reporting: { status: "verified", evidence: "Debug app crash delivered on relaunch; verificationCrash symbolicated" }
+  hangs_watchdog: { status: "implemented-not-verified", evidence: "Five-second blocking hang threshold and watchdog; test on a device. Not an OOM diagnosis." }
+  debug_artifacts: { status: "implemented-not-verified", evidence: "Simulator UUIDs confirmed. Compare next archive UUIDs after upload; no source bundles." }
+  release_health: { status: "not-applicable", evidence: "Session tracking off to avoid persistent installation identifiers" }
+  noise_filtering: { status: "verified", evidence: "golf-sync-swingTests/AppDiagnosticsTests.swift: cancellations, offline errors, per-operation 300-second throttle" }
+  owner_alerts: { status: "implemented-not-verified", evidence: "Read back new/regressed, level=fatal AND environment=production, email to indie-sport-games, 30 min. Confirm first real delivery." }
+
+critical_operations:
+  - { id: "open", feature: "storage", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "golf_sync_swingApp" }
+  - { id: "save", feature: "storage", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "RecordingViewModel" }
+  - { id: "record", feature: "camera", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "RecordingViewModel" }
+  - { id: "export", feature: "media", priority: "p1", targets: ["ios"], status: "implemented-not-verified", evidence: "ExportProgressView" }
+  - { id: "sync", feature: "media", priority: "p1", targets: ["ios"], status: "implemented-not-verified", evidence: "ComparisonBuildFailureLog" }
+  - { id: "purchase", feature: "revenueCat", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "PaywallViewModel" }
+  - { id: "restore", feature: "revenueCat", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "PaywallViewModel, SettingsView" }
+
+# Debug simulator only: launch with -SENTRY_VERIFY or -SENTRY_VERIFY_CRASH, then relaunch without arguments.
+# Release: pass SENTRY_AUTH_TOKEN to the archive environment. GUI fallback: bin/upload-sentry-dsyms App.xcarchive.
+last_verified: { date: "2026-12-28", version: "1.3.4", build: "1", environment: "development" }

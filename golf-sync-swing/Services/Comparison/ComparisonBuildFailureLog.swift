@@ -26,6 +26,12 @@ struct ComparisonBuildFailureLog {
     }
 
     func record(_ failure: ComparisonBuildFailure, mode: ComparisonMode) {
+        switch failure {
+        case .alignmentCollapsed, .trackAllocationFailed, .insertionFailed:
+            AppDiagnostics.report(.sync, failure)
+        case .fileMissing, .noVideoTrack, .swingRangeOutsideVideo:
+            break
+        }
         let detail = failure.diagnosticDetail ?? "none"
         // `.public`: the point of a reason is reading it off a device log, and an
         // interpolated string is redacted to <private> by default.
