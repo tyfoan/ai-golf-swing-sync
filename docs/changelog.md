@@ -8,6 +8,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### 2026-12-28 — First comparison
+
+- Choose a video directly from the welcome page, Compare or History. No camera permission is needed for Photos. Detection uses the camera pipeline; missed or incorrect impact times can be marked frame by frame and saved.
+- Match the camera angle in one tap after finding or marking impact. Replays remember the choice per recording; change it in History. Explicit pairings, including before/after, skip the question. The first free pro video stays reusable.
+- Compare shows three face-on references (Charley Hull first) and three down-the-line references (Rory McIlroy first). The app bundles 13.0 MB of pro footage instead of 61.4 MB. Upgrading removes the 13 retired app copies, not personal videos.
+- Count actual player progress, not seeking. Distinguish an available price from opening a paywall. Do not report a purchase or trial without active Premium.
+- **Not in the uploaded 1.3.6 (1).** [Content rights remain unverified](pro-reference-rights.md); do not submit that binary on the assumption the reference library is cleared.
+
 ### Fixed — 1.3.5 (2), lifetime purchase crash loop, 2026-10-21
 
 - **A paid, non-trial purchase no longer sends the app into a launch crash loop.** The first production lifetime sale (1.3.4, 2026-10-15) was granted correctly by RevenueCat, yet the app died during the purchase and then within 1–3 s of every launch on Oct 15 and 16; the buyer's Oct 20 session, past the 48-hour mark, ran normally. The only launch-time code limited to the 48 h after a paid purchase was the client-side `SubscriptionRevenueReporter`, and it persisted its dedup date only after its StoreKit product lookup and Amplitude revenue call, so a crash inside it repeats on every launch. It has been removed together with `Analytics.record(_:)` and `revenue_recognized`; recognised revenue now comes only from RevenueCat's server-side Amplitude integration (`rc_*` events), which was already live. Trials never entered that path. The exact crashing frame is not confirmed yet (no symbolicated stack; see Xcode Organizer → Crashes → 1.3.4).

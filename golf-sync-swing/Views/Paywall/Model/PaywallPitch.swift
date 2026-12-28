@@ -20,6 +20,10 @@ struct PaywallPitch {
 
     private static let pitches: [PaywallSource: PaywallPitch] = [
         .featureGate: featureGate,
+        .additionalVideo: PaywallPitch(
+            headline: LocalizedStringResource("Compare more videos with pros"),
+            subheadline: LocalizedStringResource("Your first video stays free. Unlock pro comparisons for every new swing.")
+        ),
         .settings: settings
     ]
 

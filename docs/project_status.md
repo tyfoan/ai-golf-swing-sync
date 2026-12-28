@@ -2,15 +2,15 @@
 
 > Current progress for Golf Sync Swing
 
-**Last Updated**: 2026-08-01
+**Last Updated**: 2026-12-28
 
 ---
 
 ## Current Phase
 
 **Phase**: Monetization & Launch Prep
-**Status**: On Track
-**Current Focus**: Shipping the recording-freeze + cold-start-latency release (phased camera bring-up, ~20 s → ~0.3 s to first preview frame, verified on device)
+**Status**: Photos-first comparison with six references and one-tap camera angle matching implemented, unreleased. [Content rights](pro-reference-rights.md) are a submission blocker.
+**Current Focus**: At least 10 of the next 30 new users should play a comparison of their own video. See the [experiment](superpowers/specs/2026-12-28-first-swing-design.md) and [pending measurement definitions](../funnels/registry.yaml). Do not apply these definitions to the already-uploaded build 1.3.6 (1).
 
 ---
 

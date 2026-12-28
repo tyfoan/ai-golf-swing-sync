@@ -7,7 +7,7 @@ nonisolated enum AppDiagnostics {
     enum Operation: String {
         case open, save
         case record
-        case export, sync
+        case export, sync, videoImport = "video_import"
         case purchase, restore
         #if DEBUG
         case verify = "diagnostics.verify"
@@ -17,7 +17,7 @@ nonisolated enum AppDiagnostics {
             switch self {
             case .open, .save: "storage"
             case .record: "camera"
-            case .export, .sync: "media"
+            case .export, .sync, .videoImport: "media"
             case .purchase, .restore: "revenueCat"
             #if DEBUG
             case .verify: "simulator"

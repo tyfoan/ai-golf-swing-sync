@@ -11,6 +11,12 @@ enum ActivationPreview {
         #endif
     }
 
+    static var allowsLiveServices: Bool {
+        guard !isEnabled else { return false }
+        let process = ProcessInfo.processInfo
+        return AppDiagnostics.permitted(arguments: process.arguments, environment: process.environment)
+    }
+
     #if DEBUG
     static func seed(in container: ModelContainer) throws {
         guard isEnabled else { return }
@@ -31,6 +37,9 @@ enum ActivationPreview {
         if !FileManager.default.fileExists(atPath: url.path) { try FileManager.default.copyItem(at: source, to: url) }
         let video = SwingVideo(localURL: url, duration: descriptor.duration, fps: descriptor.framesPerSecond)
         video.id = UUID(uuidString: index == 1 ? "11111111-1111-4111-8111-111111111111" : "22222222-2222-4222-8222-222222222222")!
+        if ProcessInfo.processInfo.arguments.contains("--reset-activation-preview") {
+            VideoAngles()[video] = nil
+        }
         video.hasBeenAnalyzed = true
         let marker = SwingMarker(startTime: descriptor.startTime, contactTime: descriptor.contactTime, endTime: descriptor.endTime)
         marker.video = video

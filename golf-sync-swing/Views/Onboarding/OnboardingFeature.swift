@@ -29,7 +29,7 @@ extension OnboardingFeature {
         id: 0,
         title: String(localized: "Your Swing vs a Pro's", comment: "Onboarding page 1 title"),
         subtitle: String(localized: "AI lines you up frame by frame at the moment of impact.", comment: "Onboarding page 1 subtitle under the headline"),
-        ctaTitle: String(localized: "Continue", comment: "Onboarding primary button (advances to next page)"),
+        ctaTitle: String(localized: "Choose video", comment: "Open the Photos picker directly from the first welcome page"),
         heroBuilder: { AnyView(KillerSyncMockup()) }
     )
 

@@ -29,12 +29,12 @@ final class PurchaseService {
     static let apiKey = "appl_SrTcnIuqMXaqoRYvaecigbeOOoW"
     #endif
 
-    private init() {}
+    init() {}
 
     // MARK: - Configuration
 
     func configure() {
-        guard !isConfigured, !ActivationPreview.isEnabled else { return }
+        guard !isConfigured, ActivationPreview.allowsLiveServices else { return }
         isConfigured = true
 
         #if DEBUG
@@ -58,26 +58,28 @@ final class PurchaseService {
     /// exact window in which 1.3.4 crashed on every launch after its first lifetime sale.
     private func observeCustomerInfo() async {
         for await info in Purchases.shared.customerInfoStream {
-            let premium = info.entitlements[Self.entitlementID]?.isActive == true
-            // @Observable state is read by SwiftUI on the main thread; publish it there.
-            await MainActor.run {
-                self.customerInfo = info
-                self.isPremium = premium
-                Analytics.shared.identify(userId: Purchases.shared.appUserID)
-                Analytics.shared.setPremium(premium)
-            }
+            let premium = apply(info)
+            Analytics.shared.identify(userId: Purchases.shared.appUserID)
+            Analytics.shared.setPremium(premium)
             AppLogger.general.info("PurchaseService: premium=\(premium)")
         }
     }
 
     // MARK: - Actions
 
+    /// Publish the exact response being verified, not a second, possibly stale cache read.
+    @MainActor @discardableResult
+    func apply(_ info: CustomerInfo) -> Bool {
+        customerInfo = info
+        isPremium = info.entitlements[Self.entitlementID]?.isActive == true
+        return isPremium
+    }
+
     @MainActor
     func restorePurchases() async throws -> CustomerInfo {
         guard Purchases.isConfigured else { throw CancellationError() }
         let info = try await Purchases.shared.restorePurchases()
-        customerInfo = info
-        isPremium = info.entitlements[Self.entitlementID]?.isActive == true
+        apply(info)
         return info
     }
 
@@ -85,7 +87,6 @@ final class PurchaseService {
     func refreshStatus() async {
         guard Purchases.isConfigured else { return }
         guard let info = try? await Purchases.shared.customerInfo() else { return }
-        customerInfo = info
-        isPremium = info.entitlements[Self.entitlementID]?.isActive == true
+        apply(info)
     }
 }

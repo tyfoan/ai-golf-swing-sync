@@ -2,7 +2,7 @@
 //  VideoFileFrameReader.swift
 //  golf-sync-swing
 //
-//  DEBUG-only. Decodes a video file one upright frame at a time, with each frame's
+//  Decodes a video file one upright frame at a time, with each frame's
 //  presentation time on the file's zero-based timeline.
 //
 //  Camera buffers reach the detector upright (the capture connection rotates them),
@@ -12,17 +12,17 @@
 //  applies that transform.
 //
 
-#if DEBUG
-
 import AVFoundation
 import CoreGraphics
 import CoreMedia
 import CoreVideo
 import Foundation
 
-final class VideoFileFrameReader {
+nonisolated final class VideoFileFrameReader {
 
-    struct Frame {
+    // The reader waits for processing to finish before advancing. The retained buffer
+    // crosses to the detector's serial queue read-only, with no concurrent writer.
+    struct Frame: @unchecked Sendable {
         let pixelBuffer: CVPixelBuffer
         let time: TimeInterval
     }
@@ -44,6 +44,7 @@ final class VideoFileFrameReader {
         reader = try AVAssetReader(asset: asset)
         output = try await Self.uprightOutput(for: track, of: asset)
         output.alwaysCopiesSampleData = false
+        guard reader.canAdd(output) else { throw ReaderError.cannotStartReading }
         reader.add(output)
         guard reader.startReading() else { throw reader.error ?? ReaderError.cannotStartReading }
     }
@@ -77,5 +78,3 @@ final class VideoFileFrameReader {
         [kCVPixelBufferPixelFormatTypeKey as String: format]
     }
 }
-
-#endif

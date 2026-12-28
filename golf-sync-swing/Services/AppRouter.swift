@@ -20,7 +20,8 @@ final class AppRouter {
         case settings = 3
     }
 
-    var selectedTab: Tab = .camera
+    var selectedTab: Tab = .compare
+    var chooseVideoOnArrival = false
     private(set) var pendingHistoryVideoID: UUID?
 
     func openInHistory(videoID: UUID) {

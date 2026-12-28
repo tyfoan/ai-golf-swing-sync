@@ -11,6 +11,7 @@ struct SwingSelectionListContent: View {
     let groups: [VideoDateGroup]
     let selectedSwings: [SwingSelection]
     let onSwingTap: (SwingMarker, SwingVideo) -> Void
+    let onMark: (SwingVideo) -> Void
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 20) {
@@ -37,9 +38,12 @@ struct SwingSelectionListContent: View {
     @ViewBuilder
     private func swingRow(for video: SwingVideo) -> some View {
         if video.swings.isEmpty {
-            Text("No swings detected")
-                .font(.caption).foregroundStyle(.secondary)
-                .padding(.leading, 4)
+            HStack {
+                videoTimeLabel(for: video)
+                Spacer()
+                Button("Mark impact") { onMark(video) }
+                    .buttonStyle(.bordered)
+            }
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 videoTimeLabel(for: video)
@@ -57,7 +61,7 @@ struct SwingSelectionListContent: View {
                 .font(.caption).foregroundStyle(Color.charcoal.opacity(0.5))
             Text("\u{2022}")
                 .font(.caption2).foregroundStyle(Color.charcoal.opacity(0.25))
-            Text("\(video.swings.count) swing\(video.swings.count == 1 ? "" : "s")")
+            Text("^[\(video.swings.count) swing](inflect: true)")
                 .font(.caption).foregroundStyle(Color.charcoal.opacity(0.5))
         }
         .padding(.leading, 2)
@@ -66,13 +70,17 @@ struct SwingSelectionListContent: View {
     private func swingThumbnailStrip(for video: SwingVideo) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
-                ForEach(Array(video.swings.enumerated()), id: \.element.id) { idx, swing in
-                    SwingThumbnailView(
-                        video: video, swing: swing, index: idx + 1,
-                        isSelected: isSelected(swing.id),
-                        selectionNumber: selectionNumber(for: swing.id)
-                    )
-                    .onTapGesture { onSwingTap(swing, video) }
+                let swings = video.swings.sorted { $0.contactTime < $1.contactTime }
+                ForEach(Array(swings.enumerated()), id: \.element.id) { idx, swing in
+                    Button { onSwingTap(swing, video) } label: {
+                        SwingThumbnailView(
+                            video: video, swing: swing, index: idx + 1,
+                            isSelected: isSelected(swing.id),
+                            selectionNumber: selectionNumber(for: swing.id)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Swing \(idx + 1)")
                 }
             }
             .padding(.vertical, 4)

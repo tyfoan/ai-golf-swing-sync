@@ -1,8 +1,10 @@
 app: golf-sync-swing
 amplitude_app_id: '831534'
 taxonomy_style: snake_case
-notes: 'Widest code-vs-data gap: 6+2 funnels defined, only onboarding has data. Most events coded but not ingesting — a new instrumented build
-  hasn''t shipped/accumulated, and recording/swing events only fire on physical devices.'
+notes: >-
+  Active definitions and statuses are historical. The 28/12 audit used separate user counts, not an ordered funnel.
+  Pending steps require a NEW build after 1.3.6 (1); set the actual version/build before promotion and verify ingestion.
+  Never infer new-user conversion from saves or comparison_opened. Exclude test/internal users only by verified filters.
 funnels:
 - name: onboarding
   type: conversion
@@ -32,16 +34,18 @@ funnels:
   pending_definition:
     status: unreleased
     effective_from:
-      app_version: 1.3.4
-      build_number: '1'
-    source_revision: worktree@195145ff7286481f7817149353af700c9a8744ff (unreleased)
+      app_version: "1.3.6"
+      build_number: "TBD"
+    source_revision: "worktree@a87957f3ed9b41ed03d066c6d365003d8047df1d (unreleased)"
     steps:
-    - main_app_reached
+    - first_pro_comparison_played
     - paywall_shown
+    - paywall_price_shown
     - paywall_purchased
-    notes: first_pro_comparison_played — новый одноразовый клиентский сигнал первой пользы. paywall_shown.source=onboarding больше не испускается;
-      feature_gate/settings остаются. Точки этапов и версия должны быть разделены при анализе. A new source/version baseline is required; SDK
-      success is not necessarily a paid charge.
+    notes: >-
+      Filter the three paywall events to source=additionalVideo. The first step is the one-time free pro result.
+      The price event requires a real visible price with plans available, not just an opened paywall.
+      paywall_purchased requires active Premium. Split trial_started from purchase_completed; use server rc_* events for charges.
 - name: activation
   type: conversion
   question: Do users ever actually use the app?
@@ -52,6 +56,22 @@ funnels:
   status: awaiting_data
   auto_chart: true
   notes: recording_started OR video_imported is the first core action. Neither ingesting yet.
+  pending_definition:
+    status: unreleased
+    effective_from:
+      app_version: "1.3.6"
+      build_number: "TBD"
+    source_revision: "worktree@f402ff4b24186a44e3a71e178a0db9270a5f1352 (unreleased)"
+    steps:
+    - onboarding_started
+    - video_imported
+    - import_analysis
+    notes: >-
+      Photos branch only. video_imported means a playable local file and SwiftData record, not a detected swing.
+      import_analysis.outcome=detected|empty|skipped|failed. impact_marked.action=added|corrected tracks manual recovery.
+      Automatic pro comparison asks for the camera angle after impact unless already saved for that recording.
+      Neither choosing an angle nor opening the player counts as playback. Explicit pairings skip the choice.
+      The recording branch remains activation_chain; swing_saved.count=0 is not a detection.
 - name: aha_moment
   type: conversion
   question: Do users reach the value moment after first core action?
@@ -65,14 +85,17 @@ funnels:
   pending_definition:
     status: unreleased
     effective_from:
-      app_version: 1.3.4
-      build_number: '1'
-    source_revision: worktree@195145ff7286481f7817149353af700c9a8744ff (unreleased)
+      app_version: "1.3.6"
+      build_number: "TBD"
+    source_revision: "worktree@a87957f3ed9b41ed03d066c6d365003d8047df1d (unreleased)"
     steps:
-    - comparison_opened
-    - first_pro_comparison_played
-    notes: Scope to the first free own-video versus pro comparison. A positive playback clock after composition success triggers the event; pro-only
-      demos and subscribers do not consume the free allowance.
+    - onboarding_started
+    - own_comparison_played
+    notes: >-
+      First 30 distinct NEW production users by first onboarding_started on the new build, including users who
+      never reach the main tab. Over the 60-day experiment count each once if a personal comparison plays after
+      entry (target >=10/30). comparison=pro|before_after, free or Premium. Count neither pro-only demos nor
+      opens, failed builds or paused seeks. Report first_pro_comparison_played separately for the free pro path.
 - name: output_completion
   type: conversion
   question: Do users finish a comparison and export?
@@ -95,6 +118,19 @@ funnels:
   status: awaiting_data
   auto_chart: true
   notes: 'Gates: advancedComparisonModes, exportHD. Depends on RevenueCat<->Amplitude identity link.'
+  pending_definition:
+    status: unreleased
+    effective_from:
+      app_version: "1.3.6"
+      build_number: "TBD"
+    source_revision: "worktree@a87957f3ed9b41ed03d066c6d365003d8047df1d (unreleased)"
+    steps:
+    - feature_gate_hit
+    - paywall_price_shown
+    - paywall_purchased
+    notes: >-
+      Segment feature by proSwingLibrary, unlimitedLibrary, advancedComparisonModes or exportHD.
+      source=additionalVideo identifies paid pro comparison with a different own video. A restore is not a purchase.
 - name: activation_chain
   type: conversion
   question: Where do users drop within the recording workflow?
@@ -121,10 +157,11 @@ funnels:
   auto_chart: false
   notes: Post-ship. Recognised revenue comes from RevenueCat's server-side Amplitude integration (rc_* events); the client-side
     revenue reporter and Analytics.record(revenue) were removed on 2026-10-21 after the lifetime crash loop.
-synced_at: '2026-10-03'
-source_revision: worktree@195145ff7286481f7817149353af700c9a8744ff (unreleased)
+synced_at: '2026-12-28'
+source_revision: "worktree@f402ff4b24186a44e3a71e178a0db9270a5f1352 (unreleased)"
 ingestion_verification:
   status: unverified
-  checked_at: '2026-10-03'
-  reason: Reconciled against current unreleased code. Connected Amplitude tools are unavailable; preserve last-known live/no_data statuses and
-    historical definitions.
+  checked_at: '2026-12-28'
+  reason: >-
+    Production call sites reconciled locally. No connected Amplitude taxonomy; preserve existing statuses.
+    The uploaded 1.3.6 (1) does not contain this change.

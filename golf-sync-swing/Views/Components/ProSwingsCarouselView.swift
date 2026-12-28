@@ -1,11 +1,3 @@
-//
-//  ProSwingsCarouselView.swift
-//  golf-sync-swing
-//
-//  Horizontal carousel of bundled professional reference swings shown above
-//  the user's date-grouped list on the Compare tab.
-//
-
 import SwiftUI
 
 struct ProSwingsCarouselView: View {
@@ -14,45 +6,39 @@ struct ProSwingsCarouselView: View {
     let onTap: (SwingMarker, SwingVideo) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            sectionHeader
-            cards
-        }
-    }
-
-    // MARK: - Header
-
-    private var sectionHeader: some View {
-        HStack(spacing: 6) {
-            Text("PRO SWINGS")
-                .font(.headline).fontWeight(.bold)
-                .foregroundStyle(Color.charcoal)
-        }
-        .padding(.horizontal)
-    }
-
-    // MARK: - Cards
-
-    private var cards: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(videos) { video in
-                    if let swing = video.swings.first {
-                        Button {
-                            onTap(swing, video)
-                        } label: {
-                            ProSwingCard(
-                                video: video,
-                                swing: swing,
-                                selectionNumber: selectionNumber(for: swing.id)
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    }
+        VStack(alignment: .leading, spacing: 12) {
+            Text("PRO SWINGS").font(.headline.bold()).padding(.horizontal)
+            ForEach(GolferStance.allCases) { stance in
+                let swings = ProSwingCatalog.references(for: stance, in: videos)
+                if !swings.isEmpty {
+                    section(stance, swings: swings)
                 }
             }
-            .padding(.horizontal)
         }
+    }
+
+    private func section(_ stance: GolferStance, swings: [ComparisonSwing]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(stance.label)
+                .font(.subheadline.bold()).foregroundStyle(Color.pineGreen)
+                .padding(.horizontal)
+                .accessibilityAddTraits(.isHeader)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(swings) { card($0) }
+                }
+                .padding(.horizontal)
+            }
+        }
+    }
+
+    private func card(_ swing: ComparisonSwing) -> some View {
+        Button {
+            onTap(swing.marker, swing.video)
+        } label: {
+            ProSwingCard(video: swing.video, selectionNumber: selectionNumber(for: swing.id))
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Selection Helpers
@@ -69,7 +55,6 @@ struct ProSwingsCarouselView: View {
 
 private struct ProSwingCard: View {
     let video: SwingVideo
-    let swing: SwingMarker
     let selectionNumber: Int?
 
     private let cardWidth: CGFloat = 180

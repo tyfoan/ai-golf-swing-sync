@@ -52,7 +52,7 @@ Navigate: **App Store Connect > My Apps > "+" > New App**
 | **Subtitle** | Optional (30 chars) | `Compare & Sync Golf Swings` |
 | **Primary Category** | Required | `Sports` |
 | **Secondary Category** | Optional | `Photo & Video` |
-| **Content Rights** | Required | `This app does not contain, show, or access third-party content` |
+| **Content Rights** | **Review blocked** | [Verify commercial distribution rights](pro-reference-rights.md) for all shipped third-party material or replace it. Reconcile the actual binary with the Apple declaration before submission. |
 
 ### Age Rating Questionnaire
 

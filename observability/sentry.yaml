@@ -51,10 +51,11 @@ baseline:
 
 critical_operations:
   - { id: "open", feature: "storage", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "golf_sync_swingApp" }
-  - { id: "save", feature: "storage", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "RecordingViewModel" }
+  - { id: "save", feature: "storage", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "RecordingViewModel, ImpactEditor" }
+  - { id: "video_import", feature: "media", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "ComparisonFlow: Photos transfer, storage and scan failures. No media or names. A zero-detection result is not an error." }
   - { id: "record", feature: "camera", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "RecordingViewModel" }
   - { id: "export", feature: "media", priority: "p1", targets: ["ios"], status: "implemented-not-verified", evidence: "ExportProgressView" }
-  - { id: "sync", feature: "media", priority: "p1", targets: ["ios"], status: "implemented-not-verified", evidence: "ComparisonBuildFailureLog" }
+  - { id: "sync", feature: "media", priority: "p1", targets: ["ios"], status: "implemented-not-verified", evidence: "ComparisonBuildFailureLog, ComparisonFlow (no usable reference)" }
   - { id: "purchase", feature: "revenueCat", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "PaywallViewModel" }
   - { id: "restore", feature: "revenueCat", priority: "p0", targets: ["ios"], status: "implemented-not-verified", evidence: "PaywallViewModel, SettingsView" }
 

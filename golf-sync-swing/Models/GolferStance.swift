@@ -2,10 +2,7 @@
 //  GolferStance.swift
 //  golf-sync-swing
 //
-//  Identity (label, icon, asset name) for a camera stance used by the
-//  countdown positioning guide. Only `downTheLine` is rendered in the
-//  current UI; `faceOn` is kept so re-enabling it later needs no asset
-//  wiring work.
+//  Camera angle shared by the framing guide, import and reference library.
 //
 
 import Foundation

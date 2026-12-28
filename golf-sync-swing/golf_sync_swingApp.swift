@@ -71,7 +71,7 @@ struct golf_sync_swingApp: App {
         VideoPathMigrationService.migrateIfNeeded(modelContainer: sharedModelContainer)
 
         // Keep the launch path short. Pro-swing seeding moved to the Compare tab's first
-        // appearance (HomeView): on a first launch it copies 19 clips (~59 MB) and decodes
+        // appearance (HomeView): on a first launch it copies the reference clips and decodes
         // a thumbnail per clip, and running that during onboarding contended with the
         // camera's first bring-up on disk and mediaserverd — stretching the first-recording
         // freeze into seconds. The orphaned-export sweep stays: it only walks tmp.
@@ -135,7 +135,8 @@ struct golf_sync_swingApp: App {
     @ViewBuilder
     private var appFlow: some View {
         if showOnboarding {
-            OnboardingView {
+            OnboardingView { chooseVideo in
+                router.chooseVideoOnArrival = chooseVideo
                 withAnimation {
                     showOnboarding = false
                 }

@@ -24,8 +24,8 @@ final class ComparisonViewModel {
     let player: AVPlayer
     let video1: SwingVideo
     let video2: SwingVideo
-    let swing1: SwingTimeRange
-    let swing2: SwingTimeRange
+    private(set) var swing1: SwingTimeRange
+    private(set) var swing2: SwingTimeRange
 
     private(set) var isPlaying = false
     private(set) var currentTime: TimeInterval = 0
@@ -64,6 +64,7 @@ final class ComparisonViewModel {
 
     var totalDuration: TimeInterval { composition?.totalDuration ?? 0 }
     var displayTime: TimeInterval { currentTime }
+    private(set) var hasPlayed = false
     var progress: Double {
         guard totalDuration > 0 else { return 0 }
         return max(0, min(1, currentTime / totalDuration))
@@ -126,6 +127,19 @@ final class ComparisonViewModel {
 
     private var failureLog: ComparisonBuildFailureLog {
         ComparisonBuildFailureLog(video1: video1, video2: video2, swing1: swing1, swing2: swing2)
+    }
+
+    /// Discard the old alignment before export or playback can reuse it.
+    func realign(first: SwingTimeRange, second: SwingTimeRange) {
+        pause()
+        player.replaceCurrentItem(with: nil)
+        composition = nil
+        buildError = nil
+        swing1 = first
+        swing2 = second
+        currentTime = 0
+        isPlaying = true
+        scheduleRebuild(seekToStart: true)
     }
 
     /// Retry entry point for the error overlay's "Try Again" button.
@@ -204,6 +218,12 @@ final class ComparisonViewModel {
     private func onTick(_ time: TimeInterval) {
         // A detached item reports zero; the position to come back to is the last real one.
         guard !isReleased else { return }
+        // A seek (including frame stepping) also changes currentTime. Only the player's
+        // advancing clock on a ready composition is evidence of playback.
+        if !hasPlayed, isPlaying, time > currentTime, time > 0, buildError == nil,
+           player.timeControlStatus == .playing, player.currentItem?.status == .readyToPlay {
+            hasPlayed = true
+        }
         currentTime = time
         guard isPlaying, !isLooping, totalDuration > 0, time >= totalDuration - 0.01 else { return }
         loopToStart()

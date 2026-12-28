@@ -23,14 +23,12 @@ struct HistoryView: View {
                     ContentUnavailableView(
                         "No Recordings",
                         systemImage: "video.badge.plus",
-                        description: Text("Import videos to start marking swings")
+                        description: Text("Record or import a video to get started")
                     )
                 } else {
                     List {
                         ForEach(videos) { video in
-                            NavigationLink(value: video) {
-                                VideoHistoryRow(video: video)
-                            }
+                            historyRow(video)
                         }
                         .onDelete(perform: deleteVideos)
                         .listRowBackground(Color.sandLight)
@@ -39,9 +37,16 @@ struct HistoryView: View {
                     .scrollContentBackground(.hidden)
                 }
             }
+            .safeAreaInset(edge: .top) {
+                ChooseVideoButton { navigationPath.append($0) }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .padding(.vertical, 8)
+            }
             .background(Color.sandLight)
             .preferredColorScheme(.light)
             .navigationTitle("Recordings")
+            .navigationDestination(for: ComparisonRequest.self) { ComparisonJourney(request: $0) }
             .navigationDestination(for: SwingVideo.self) { video in
                 SingleVideoPlayerView(video: video)
             }
@@ -70,6 +75,24 @@ struct HistoryView: View {
         .onChange(of: router.pendingHistoryVideoID) { _, _ in consumePendingVideo() }
     }
 
+    private func historyRow(_ video: SwingVideo) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            NavigationLink(value: video) { VideoHistoryRow(video: video) }
+            HStack {
+                Button {
+                    navigationPath.append(ComparisonRequest.saved(video))
+                } label: {
+                    ProComparisonLabel(video: video)
+                }
+                .font(.subheadline.bold())
+                .buttonStyle(.borderless)
+                Spacer(minLength: 4)
+                SavedAngleMenu(video: video)
+            }
+            .padding(.vertical, 4)
+        }
+    }
+
     private func consumePendingVideo() {
         guard let id = router.consumePendingHistoryVideoID(),
               let video = videos.first(where: { $0.id == id }) else { return }
@@ -86,6 +109,7 @@ struct HistoryView: View {
         for index in offsets {
             let video = videos[index]
             VideoStorageService.shared.deleteVideo(at: video.localURL)
+            VideoAngles()[video] = nil
             modelContext.delete(video)
         }
         pendingDeleteOffsets = nil

@@ -24,7 +24,7 @@ struct DebugVideoImporter {
     func importVideo(from pickedURL: URL, into context: ModelContext) async throws -> VideoFileSwingDetector.Report {
         let storedURL = try storage.copyVideoToStorage(from: pickedURL)
         let video = await storage.createSwingVideo(from: storedURL)
-        let report = try await VideoFileSwingDetector().detectSwings(in: storedURL)
+        let report = try await VideoFileSwingDetector().detectSwings(in: storedURL, everyFrame: true)
         context.insert(video)
         attach(report.clips, to: video, in: context)
         try context.save()

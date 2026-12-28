@@ -38,25 +38,12 @@ class ProAsset:
 
 
 SELECTED_ASSETS = [
-    ProAsset("Tiger Woods", "tiger-woods-driver", "CuAL_6U7_aQ"),
-    ProAsset("Tiger Woods", "tiger-woods-wedge", "blonNcv1yas"),
-    ProAsset("Rory McIlroy", "rory-mcilroy-driver", "wIiLM8ufWVI"),
-    ProAsset("Rickie Fowler", "rickie-fowler-driver", "3WfIqboFIHM"),
-    ProAsset("Bryson DeChambeau", "bryson-dechambeau-driver", "7DR3pFxkPVg"),
-    ProAsset("Tony Finau", "tony-finau-iron", "9a4LQfePtI4"),
-    ProAsset("Bubba Watson", "bubba-watson-iron", "1dSKw-krBIU"),
-    ProAsset("Adam Scott", "adam-scott-driver", "jbB8LaUIq1c"),
-    ProAsset("Brooke Henderson", "brooke-henderson-iron", "2GqeYdNBCWQ"),
     ProAsset("Charley Hull", "charley-hull-driver", "Kbow-hEJoe0"),
-    ProAsset("Dustin Johnson", "dustin-johnson-fairway", "uk4kC3tA8oE"),
-    ProAsset("Hyo Joo Kim", "hyo-joo-kim-driver", "iW323nsTGtU"),
-    ProAsset("Inbee Park", "inbee-park-driver", "UZ9f9sukG3A"),
-    ProAsset("Justin Rose", "justin-rose-driver", "4H2k5sHRqUU"),
-    ProAsset("Lexi Thompson", "lexi-thompson-driver", "yfCt0Hkwues"),
-    ProAsset("Lydia Ko", "lydia-ko-driver", "UVnNv2eW4gQ"),
-    ProAsset("Michelle Wie", "michelle-wie-driver", "htF1nwyL3Dc"),
     ProAsset("Minjee Lee", "minjee-lee-driver", "-x6fBaulaWU"),
-    ProAsset("Phil Mickelson", "phil-mickelson-wedge", "wrvEURqD-GI"),
+    ProAsset("Tiger Woods", "tiger-woods-driver", "CuAL_6U7_aQ"),
+    ProAsset("Rory McIlroy", "rory-mcilroy-driver", "wIiLM8ufWVI"),
+    ProAsset("Bryson DeChambeau", "bryson-dechambeau-driver", "7DR3pFxkPVg"),
+    ProAsset("Bubba Watson", "bubba-watson-iron", "1dSKw-krBIU"),
 ]
 
 
@@ -80,6 +67,7 @@ def main() -> None:
             "display_name": asset.display_name,
             "bundle_filename": asset.bundle_filename,
             "club": club_name(label["club"]),
+            "stance": {"face-on": "faceOn", "down-the-line": "downTheLine"}[label["view"]],
             "duration": duration,
             "core_start": plan["core_start"],
             "contact": plan["contact"],
@@ -280,12 +268,13 @@ def print_swift_entries(descriptors: list[dict]) -> None:
             "        ProSwingDescriptor("
             f"displayName: \"{descriptor['display_name']}\", "
             f"bundleFilename: \"{descriptor['bundle_filename']}\", "
-            f"club: \"{descriptor['club']}\", "
-            f"duration: {descriptor['duration']:.2f}, "
+            f"club: String(localized: \"{descriptor['club']}\", comment: \"Golf club name\"), "
+            f"stance: .{descriptor['stance']}, "
+            f"clip: .init(duration: {descriptor['duration']:.2f}, "
             f"coreStartTime: {descriptor['core_start']:.2f}, "
             f"contactTime: {descriptor['contact']:.2f}, "
             f"coreEndTime: {descriptor['core_end']:.2f}, "
-            f"contextPadding: {descriptor['context_padding']:.2f}),"
+            f"contextPadding: {descriptor['context_padding']:.2f})),"
         )
 
 

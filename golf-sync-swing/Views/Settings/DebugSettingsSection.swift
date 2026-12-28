@@ -36,7 +36,7 @@ struct DebugSettingsSection: View {
                 AppPaywallView(source: .settings, onDismiss: { showPaywall = false })
             }
             .fullScreenCover(isPresented: $showOnboarding) {
-                OnboardingView { showOnboarding = false }
+                OnboardingView { _ in showOnboarding = false }
             }
             .confirmationDialog("Reset All Debug State", isPresented: $confirmReset) {
                 Button("Reset Everything", role: .destructive) { resetAll() }
@@ -341,6 +341,7 @@ struct DebugSettingsSection: View {
             let videos = try modelContext.fetch(descriptor)
             for video in videos {
                 VideoStorageService.shared.deleteVideo(at: video.localURL)
+                VideoAngles()[video] = nil
                 modelContext.delete(video)
             }
             try modelContext.save()

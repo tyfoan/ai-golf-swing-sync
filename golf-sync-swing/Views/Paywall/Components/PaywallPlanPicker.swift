@@ -13,6 +13,7 @@ struct PaywallPlanPicker: View {
 
     let plans: [PaywallPlan]
     @Binding var selectedId: PaywallPlan.ID?
+    let onPriceVisible: (PaywallPlan) -> Void
 
     var body: some View {
         VStack(spacing: 8) {
@@ -20,7 +21,8 @@ struct PaywallPlanPicker: View {
                 PaywallPlanCard(
                     plan: plan,
                     isSelected: plan.id == selectedId,
-                    onTap: { selectedId = plan.id }
+                    onTap: { selectedId = plan.id },
+                    onPriceVisible: { onPriceVisible(plan) }
                 )
             }
         }
@@ -32,6 +34,7 @@ struct PaywallPlanCard: View {
     let plan: PaywallPlan
     let isSelected: Bool
     let onTap: () -> Void
+    let onPriceVisible: () -> Void
 
     /// Indicator width plus its spacing, so badge and detail line up with the title.
     private static let textInset: CGFloat = 34
@@ -108,6 +111,12 @@ struct PaywallPlanCard: View {
         Text(plan.card.priceString)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.white)
+            .onGeometryChange(for: Bool.self) { proxy in
+                guard let screen = proxy.bounds(of: .named("paywall")) else { return false }
+                return screen.contains(CGRect(origin: .zero, size: proxy.size))
+            } action: { visible in
+                if visible { onPriceVisible() }
+            }
     }
 
     private var detailRow: some View {

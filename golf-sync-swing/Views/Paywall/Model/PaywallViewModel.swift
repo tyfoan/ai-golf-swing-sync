@@ -40,25 +40,27 @@ final class PaywallViewModel {
     let source: PaywallSource
 
     private let purchases: PurchasesType
-    private let entitlementID: String
+    private let access: PurchaseService
+    private var recordedPrice = false
 
     init(
         source: PaywallSource,
         purchases: PurchasesType = LivePurchases(),
-        entitlementID: String = PurchaseService.entitlementID
+        access: PurchaseService = .shared
     ) {
         self.source = source
         self.purchases = purchases
-        self.entitlementID = entitlementID
+        self.access = access
     }
 
     // MARK: - Load
 
     func loadOffering() async {
         state = .loading
+        plans = []
+        selectedPlanId = nil
         do {
-            let offerings = try await purchases.offerings()
-            guard let current = offerings.current else {
+            guard let current = try await purchases.currentOffering() else {
                 state = .failed(String(
                     localized: "No paywall offering configured.",
                     comment: "Paywall error banner when no subscription offering is set up on the server; tapping it retries"
@@ -66,6 +68,10 @@ final class PaywallViewModel {
                 return
             }
             let mapped = await mapPlans(from: current)
+            guard !mapped.isEmpty else {
+                state = .failed(String(localized: "Couldn't load plans. Tap to retry."))
+                return
+            }
             plans = mapped
             selectedPlanId = mapped.first(where: { $0.kind == .annual })?.id ?? mapped.first?.id
             state = .ready
@@ -76,6 +82,13 @@ final class PaywallViewModel {
                 comment: "Paywall error banner when subscription plans fail to load, usually offline; tapping it retries"
             ))
         }
+    }
+
+    func priceBecameVisible(_ plan: PaywallPlan) {
+        guard !recordedPrice, state == .ready, selectedPlan() != nil,
+              !plan.package.storeProduct.localizedPriceString.isEmpty else { return }
+        recordedPrice = true
+        Analytics.shared.track(.paywallPriceShown(source: source))
     }
 
     // MARK: - Purchase
@@ -90,10 +103,13 @@ final class PaywallViewModel {
         do {
             let result = try await purchases.purchase(package: plan.package)
             if result.userCancelled { return .cancelled }
-            if result.customerInfo.entitlements[entitlementID]?.isActive != true {
+            guard access.apply(result.customerInfo) else {
                 AppDiagnostics.report(.purchase)
+                return .failed(String(
+                    localized: "Premium isn’t active yet. Try Restore Purchases.",
+                    comment: "The store returned without granting access. Do not suggest buying again."
+                ))
             }
-            await PurchaseService.shared.refreshStatus()
             return .succeeded(purchaseRecord(for: plan, customerInfo: result.customerInfo))
         } catch {
             AppDiagnostics.report(.purchase, error)
@@ -107,7 +123,7 @@ final class PaywallViewModel {
 
     private func purchaseRecord(for plan: PaywallPlan, customerInfo: CustomerInfo) -> PurchaseRecord {
         let product = plan.package.storeProduct
-        let isTrial = customerInfo.entitlements[entitlementID]?.periodType == .trial
+        let isTrial = customerInfo.entitlements[PurchaseService.entitlementID]?.periodType == .trial
         return PurchaseRecord(
             productId: product.productIdentifier,
             plan: plan.kind.analyticsName,
@@ -122,12 +138,7 @@ final class PaywallViewModel {
     func restore() async -> RestoreOutcome {
         do {
             let info = try await purchases.restorePurchases()
-            let active = info.entitlements[entitlementID]?.isActive == true
-            if active {
-                await PurchaseService.shared.refreshStatus()
-                return .succeeded
-            }
-            return .noActiveEntitlement
+            return access.apply(info) ? .succeeded : .noActiveEntitlement
         } catch {
             AppDiagnostics.report(.restore, error)
             AppLogger.general.error("Paywall: restore failed — \(error.localizedDescription)")
@@ -180,7 +191,7 @@ final class PaywallViewModel {
 // MARK: - Purchases protocol seam (testability)
 
 protocol PurchasesType: Sendable {
-    func offerings() async throws -> Offerings
+    func currentOffering() async throws -> Offering?
     func purchase(package: Package) async throws -> PurchaseResultData
     func restorePurchases() async throws -> CustomerInfo
     func checkTrialOrIntroDiscountEligibility(
@@ -190,9 +201,9 @@ protocol PurchasesType: Sendable {
 
 struct LivePurchases: PurchasesType {
 
-    func offerings() async throws -> Offerings {
+    func currentOffering() async throws -> Offering? {
         guard Purchases.isConfigured else { throw CancellationError() }
-        return try await Purchases.shared.offerings()
+        return try await Purchases.shared.offerings().current
     }
 
     func purchase(package: Package) async throws -> PurchaseResultData {
