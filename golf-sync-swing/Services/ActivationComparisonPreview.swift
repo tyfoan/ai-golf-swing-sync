@@ -15,9 +15,9 @@ struct ActivationComparisonPreview: View {
     var body: some View {
         Group {
             if let first, let pro, let ownSwing = first.swings.first, let proSwing = pro.swings.first {
-                ComparisonView(video1: first, video2: pro,
-                    swing1: SwingSelection(from: ownSwing, videoId: first.id).swingTimeRange,
-                    swing2: SwingSelection(from: proSwing, videoId: pro.id).swingTimeRange)
+                ComparisonView(pair: ComparisonPair(
+                    first: ComparisonSwing(video: first, marker: ownSwing),
+                    second: ComparisonSwing(video: pro, marker: proSwing)))
                     .task { await verifyPlayback(first: first, pro: pro) }
             } else {
                 ProgressView("Preparing local comparison preview")

@@ -37,7 +37,7 @@ struct SwingThumbnailView: View {
         )
         .scaleEffect(isSelected ? 1.04 : 1.0)
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
-        .task { await loadThumbnail() }
+        .task(id: swing.contactTime) { await loadThumbnail() }
     }
 
     // MARK: - Card Content
@@ -94,7 +94,7 @@ struct SwingThumbnailView: View {
         HStack(spacing: 0) {
             durationLabel
             Spacer()
-            confidenceBadge
+            if swing.isAutoDetected { confidenceBadge }
         }
         .padding(.horizontal, 8)
         .frame(width: cardWidth, height: stripHeight)

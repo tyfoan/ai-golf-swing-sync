@@ -38,6 +38,23 @@ enum ProSwingSeeder {
         }
     }
 
+    /// History can open a comparison while the Compare tab's first seed is still
+    /// copying files. Await that same pass rather than racing the SwiftUI query.
+    static func reference(in context: ModelContext) async throws -> ComparisonSwing? {
+        seedIfNeeded(container: context.container)
+        await inFlightSeed?.value
+        try Task.checkCancellation()
+        let prefix = proPathPrefix
+        let query = FetchDescriptor<SwingVideo>(predicate: #Predicate { $0.localURLString.starts(with: prefix) })
+        let videos = try context.fetch(query)
+        for descriptor in ProSwingCatalog.all {
+            let path = prefix + descriptor.bundleFilename + ".mp4"
+            if let video = videos.first(where: { $0.localURLString == path && $0.fileExists }),
+               let swing = ComparisonSwing.first(in: video) { return swing }
+        }
+        return nil
+    }
+
     private static func performSeedPass(container: ModelContainer) async {
         // Before the early-return, so already-seeded installs get it too — otherwise the
         // ~60 MB of duplicated bundle content stays in the iCloud backup of every existing

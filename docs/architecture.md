@@ -110,8 +110,8 @@
 - Saves to Photos library
 
 **VideoImportService** (`Services/VideoImportService.swift`)
-- Imports video from URL into SwiftData (used by HomeView + HistoryView)
-- Saves context before deleting source file
+- Validates video track, timing and a decodable frame off the main actor. Checks the same free-library cap as recording before preparing and before committing.
+- Owns the stored copy only. PickedMovie owns its temporary transfer file; the Photos original is never removed.
 
 **RecordingSaveService** (`Services/RecordingSaveService.swift`)
 - Saves recorded video + detected swings to SwiftData
@@ -133,7 +133,7 @@
 
 **FeatureAccess** (`Services/FeatureAccess.swift`)
 - Delegates `isUnlocked()` and `isPremiumUser` to `PurchaseService.shared.isPremium`
-- Gates premium features: synced playback, onion skin, overlay comparison modes
+- Advanced modes, HD export, unlimited library and additional own videos versus pros are gated. Basic synchronized personal playback is free.
 
 #### Camera Service (Facade)
 
@@ -184,8 +184,8 @@
 
 ### 4. Views
 
-**MainTabView** - Tab container (Camera, History, Compare, Settings)
-**HomeView** - Video library with selection for comparison
+**MainTabView** - Tab container (Compare, Camera, History, Settings)
+**HomeView** - Photos import, camera shortcut and ordered swing selection
 **SettingsView** - Subscription management, restore purchases, customer center
 **HistoryView** - All videos with swing counts
 **ComparisonView** → ComparisonTimelineSlider + ComparisonControlsView
@@ -212,44 +212,25 @@
 
 ## Data Flow
 
-### Video Import Flow
+### Video import and comparison
+
 ```
-PHPicker → VideoStorageService.copyVideoToStorage →
-ThumbnailService.generateThumbnail → SwingVideo model → SwiftData
+Welcome → Choose video → Compare's system Photos picker
+Skip / finish → Compare (Camera permission is requested only in Camera)
+Compare or History → Photos picker → PickedMovie → VideoImportService → SwiftData
+  → VideoFileFrameReader (upright, source PTS) → DetectionOrchestrator
+  → ImpactMarkers → first usable swing, or ImpactEditor → one confirmed impact
+History row / recording player / selected swing → ComparisonFlow
+  → chosen second swing or first available seeded pro in catalog order
+  → ComparisonPair → FirstComparisonAccess → ComparisonView
+  → ComparisonCompositionBuilder → one AVPlayer with impact-aligned tracks
 ```
 
-### Auto-Detection Flow
-```
-SingleVideoPlayerView → "AUTO-DETECT" button
-    ↓
-VideoSyncEngine.analyzeAllSwings()
-    ↓
-ActionClassifierDetector.processFrame() × N frames (30fps sampling)
-    ├── PoseExtractor → MLMultiArray keypoints
-    ├── PhaseClassifier → 4-class probabilities
-    └── ImpactDetectionChain → 4 strategies
-    ↓
-detectedSwings: [SwingBounds] → [SwingDetectionResult]
-    ↓
-SwingMarker(from: result) × N → SwiftData
-```
-
-### Manual Swing Marking Flow
-```
-SwingEditorSheet → SwingMarkerSlider (3 handles) →
-SwingMarker model → SwiftData
-```
-
-### Comparison Flow
-```
-HomeView (select 2 swings) → SwingTimeRange × 2
-    ↓
-ComparisonView → ComparisonViewModel
-    ├── syncOffset = swing1.contactTime - swing2.contactTime
-    ├── player1 loops swing1 bounds (reference)
-    ├── player2 loops swing2 bounds (drift-corrected)
-    └── auto-play on entry, synced at impact
-```
+Cancellation before storage leaves no recording. Once stored the movie remains in
+History even if analysis is skipped or no swing is found. Marking or correcting a
+personal impact saves the marker identity and rebuilds the alignment used for
+playback and export. The full three-handle SwingEditorSheet remains available in
+the recording player.
 
 ### Export Flow
 ```
@@ -263,6 +244,16 @@ AVMutableComposition → AVAssetExportSession → Photos library
 - [Project Status](./project_status.md)
 - [Milestone 2 Research](../plans/milestone-2-research.md)
 
-## 2026-10-03 — Activation flow
+## 2026-12-28 — Activation and entitlement outcomes
 
-FirstComparisonAccess persists the first successfully played own-video ID. ComparisonView records the result after playback progresses; HomeView reuses the same eligibility rule. DEBUG-only offline preview helpers do not create production analytics or RevenueCat customers.
+An advancing periodic tick while AVPlayer is playing a ready item triggers
+`own_comparison_played` once per comparison containing personal footage.
+`first_pro_comparison_played` also persists the first free personal video ID for
+pro comparisons. Seeking, failed builds and pro-only pairs do not qualify. Two
+personal swings never consume this allowance. The paywall for a different video
+uses source `additionalVideo`; closing it preserves the saved movie. The same
+verified RevenueCat CustomerInfo publishes Premium and determines purchase
+success. Prices shown and access are not evidence of collected revenue.
+
+Offline preview and automated tests do not initialize live analytics, Sentry or
+RevenueCat. [Pending funnel definitions](../funnels/registry.yaml) are unreleased.

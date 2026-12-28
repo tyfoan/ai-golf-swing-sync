@@ -2,22 +2,17 @@
 //  OnboardingView.swift
 //  golf-sync-swing
 //
-//  Full-screen onboarding flow: 3 benefit pages →
-//  camera permission. Dismisses into the main app on completion.
-//
-//  Flow: Welcome → Auto-Sync → Pro Benefits → Camera Access → Main App
+//  Skip or finish into Compare. Camera permission belongs to the Camera tab.
 //
 
 import SwiftUI
 
 struct OnboardingView: View {
 
-    let onComplete: () -> Void
+    let onComplete: (_ chooseVideo: Bool) -> Void
 
     @State private var currentPage = 0
     @State private var contentBlur: CGFloat = 0
-    @State private var sheet: OnboardingSheet?
-    @State private var skipVisible = false
 
     private let pages = OnboardingFeature.pages
 
@@ -27,31 +22,7 @@ struct OnboardingView: View {
             pageContent
             chrome
         }
-        .fullScreenCover(item: $sheet) { sheet in
-            switch sheet {
-            case .cameraPermission:
-                CameraPermissionPageView { finishOnboarding() }
-            }
-        }
-        .onAppear {
-            Analytics.shared.track(.onboardingStarted)
-            revealSkipAfterDelay()
-        }
-    }
-
-    private enum OnboardingSheet: Identifiable {
-        case cameraPermission
-        var id: Self { self }
-    }
-
-    private func revealSkipAfterDelay() {
-        guard !skipVisible else { return }
-        Task {
-            try? await Task.sleep(nanoseconds: 1_000_000_000)
-            await MainActor.run {
-                withAnimation(.easeIn(duration: 0.3)) { skipVisible = true }
-            }
-        }
+        .onAppear { Analytics.shared.track(.onboardingStarted) }
     }
 
     // MARK: - Pages
@@ -88,9 +59,8 @@ struct OnboardingView: View {
         VStack(spacing: 0) {
             OnboardingTopBar(
                 canGoBack: currentPage > 0,
-                skipVisible: skipVisible,
                 onBack: { go(to: currentPage - 1) },
-                onSkip: skipAll
+                onSkip: { finishOnboarding(chooseVideo: false) }
             )
             Spacer()
             OnboardingPrimaryButton(title: pages[currentPage].ctaTitle, action: advancePage)
@@ -106,11 +76,12 @@ struct OnboardingView: View {
     }
 
     private func advancePage() {
-        guard !isLastPage else {
-            sheet = .cameraPermission
-            return
+        // The extra feature pages are still available by swiping.
+        if currentPage == 0 || isLastPage {
+            finishOnboarding(chooseVideo: currentPage == 0)
+        } else {
+            go(to: currentPage + 1)
         }
-        go(to: currentPage + 1)
     }
 
     /// Blur out, swap the page underneath the blur, then sharpen back up.
@@ -121,16 +92,10 @@ struct OnboardingView: View {
         withAnimation(.easeOut(duration: Metrics.blurIn).delay(Metrics.blurOut)) { contentBlur = 0 }
     }
 
-    /// Skip goes straight to the camera permission explanation.
-    private func skipAll() {
-        sheet = .cameraPermission
-    }
-
-    private func finishOnboarding() {
-        sheet = nil
+    private func finishOnboarding(chooseVideo: Bool) {
         OnboardingService.shared.completeOnboarding()
         Analytics.shared.track(.onboardingCompleted)
-        onComplete()
+        onComplete(chooseVideo)
     }
 
     // MARK: - Metrics

@@ -36,7 +36,7 @@ struct DebugSettingsSection: View {
                 AppPaywallView(source: .settings, onDismiss: { showPaywall = false })
             }
             .fullScreenCover(isPresented: $showOnboarding) {
-                OnboardingView { showOnboarding = false }
+                OnboardingView { _ in showOnboarding = false }
             }
             .confirmationDialog("Reset All Debug State", isPresented: $confirmReset) {
                 Button("Reset Everything", role: .destructive) { resetAll() }

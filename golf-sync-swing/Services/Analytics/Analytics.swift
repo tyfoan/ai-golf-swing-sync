@@ -20,7 +20,7 @@ final class Analytics: AnalyticsTracking {
     }
 
     func configure() {
-        guard !isConfigured, !ActivationPreview.isEnabled else { return }
+        guard !isConfigured, ActivationPreview.allowsLiveServices else { return }
         isConfigured = true
         tracker = AmplitudeAnalytics()
     }

@@ -65,6 +65,7 @@ private extension SingleVideoPlayerView {
                 )
                 videoArea(vm: vm)
                 controlsSection(vm: vm)
+                compareLink
                 swingsSection(vm: vm)
             }
         } else {
@@ -103,6 +104,15 @@ private extension SingleVideoPlayerView {
         .padding(.top, 8)
     }
 
+    var compareLink: some View {
+        let request = selectedSwing.map { ComparisonRequest.automatic(ComparisonSwing(video: video, marker: $0)) }
+        return NavigationLink(value: request ?? .saved(video)) {
+            ProComparisonLabel(video: video)
+        }
+        .buttonStyle(.bordered)
+        .padding(.top, 6)
+    }
+
     func swingsSection(vm: VideoPlayerViewModel) -> some View {
         SwingDetectionPanel(
             video: video,
@@ -135,7 +145,12 @@ private extension SingleVideoPlayerView {
 
 private extension SingleVideoPlayerView {
     func handleAppear() {
-        guard viewModel == nil else { return }
+        if let viewModel {
+            if let selectedSwing {
+                viewModel.activeSwingBounds = (selectedSwing.startTime, selectedSwing.endTime)
+            }
+            return
+        }
         let vm = VideoPlayerViewModel(video: video)
         viewModel = vm
 

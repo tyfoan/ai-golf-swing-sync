@@ -3,8 +3,7 @@
 //  golf-sync-swing
 //
 //  Back chevron on the left, Skip on the right — the ‹ / ✓ arrangement from
-//  the macOS welcome panel. Both fade rather than appear, so the bar never
-//  pops during a page change.
+//  the macOS welcome panel. Skip is available immediately.
 //
 
 import SwiftUI
@@ -12,7 +11,6 @@ import SwiftUI
 struct OnboardingTopBar: View {
 
     let canGoBack: Bool
-    let skipVisible: Bool
     let onBack: () -> Void
     let onSkip: () -> Void
 
@@ -40,14 +38,11 @@ struct OnboardingTopBar: View {
 
     private var skipButton: some View {
         Button(action: onSkip) {
-            Text("Skip", comment: "Onboarding button that jumps straight to the paywall")
+            Text("Skip", comment: "Skip the introduction and open Compare without choosing a video")
                 .font(.subheadline)
                 .foregroundStyle(Color.white.opacity(0.45))
                 .frame(height: Metrics.tapTarget, alignment: .trailing)
         }
-        .opacity(skipVisible ? 1 : 0)
-        .disabled(!skipVisible)
-        .animation(.easeIn(duration: 0.3), value: skipVisible)
     }
 
     private enum Metrics {

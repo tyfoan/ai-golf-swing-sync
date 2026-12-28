@@ -1,0 +1,61 @@
+import SwiftData
+import SwiftUI
+
+struct ComparisonJourney: View {
+    let request: ComparisonRequest
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @State private var flow = ComparisonFlow()
+
+    var body: some View {
+        ZStack {
+            StageBackdrop()
+            content
+        }
+        .toolbar(.hidden, for: .navigationBar, .tabBar)
+        .preferredColorScheme(.light)
+        .task { await flow.start(request, in: context) }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch flow.step {
+        case .loading:
+            waiting
+        case .scanning(let video):
+            scanning(video)
+        case .manual(let video):
+            ImpactEditor(video: video, marker: nil, onSave: flow.match, onCancel: { dismiss() })
+        case .matching(let swing):
+            waiting.task { await flow.findReference(for: swing, in: context) }
+        case .playing(let pair):
+            ComparisonView(pair: pair)
+        case .upgrade(let source, let pair):
+            AppPaywallView(source: source) {
+                if FeatureAccess.isPremiumUser { flow.present(pair) } else { dismiss() }
+            }
+        case .unavailable(let message):
+            VStack(spacing: 24) {
+                Text(message).multilineTextAlignment(.center)
+                Button("Back") { dismiss() }
+            }
+            .padding()
+        }
+    }
+
+    private var waiting: some View {
+        VStack(spacing: 24) {
+            ProgressView()
+            Button("Cancel") { dismiss() }
+        }
+    }
+
+    private func scanning(_ video: SwingVideo) -> some View {
+        VStack(spacing: 24) {
+            ProgressView("Finding impact…")
+            Button("Mark impact") { flow.skipScan(video) }
+                .buttonStyle(.borderedProminent)
+            Button("Cancel") { dismiss() }
+        }
+        .task { await flow.scan(video, in: context) }
+    }
+}

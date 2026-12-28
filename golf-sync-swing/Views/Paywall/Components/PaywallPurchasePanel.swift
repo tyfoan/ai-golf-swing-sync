@@ -21,7 +21,8 @@ struct PaywallPurchasePanel: View {
     var body: some View {
         VStack(spacing: 12) {
             PaywallErrorBanner(state: viewModel.state, onRetry: retryLoad)
-            PaywallPlanPicker(plans: viewModel.plans, selectedId: $viewModel.selectedPlanId)
+            PaywallPlanPicker(plans: viewModel.plans, selectedId: $viewModel.selectedPlanId,
+                              onPriceVisible: viewModel.priceBecameVisible)
             PaywallCTA(plan: viewModel.selectedPlan(), isWorking: isWorking, onTap: onPurchase)
             PaywallFooter(onRestore: onRestore)
         }

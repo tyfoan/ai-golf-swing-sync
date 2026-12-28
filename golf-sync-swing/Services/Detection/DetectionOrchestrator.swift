@@ -132,13 +132,17 @@ final class DetectionOrchestrator: @unchecked Sendable {
         isActiveLock.withLock { isActive && session == sessionID }
     }
 
-    #if DEBUG
-    /// True when no frame is queued or being analysed. Lets the DEBUG video importer hand
-    /// frames over one at a time, so a slow simulator CPU doesn't drop frames the phone keeps.
-    var isIdle: Bool {
-        inFlightLock.withLock { inFlight == 0 }
+    /// A file has its own timeline and no live backpressure. Serialize one sample at a
+    /// time and resume after that frame's main-queue callbacks, including the last one.
+    func processFileFrame(_ frame: VideoFileFrameReader.Frame) async {
+        let session = isActiveLock.withLock { sessionID }
+        await withCheckedContinuation { continuation in
+            processingQueue.async {
+                self.handleFrame(pixelBuffer: frame.pixelBuffer, timestamp: frame.time, session: session)
+                DispatchQueue.main.async { continuation.resume() }
+            }
+        }
     }
-    #endif
 
     // MARK: - Frame Processing
 

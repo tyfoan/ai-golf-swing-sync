@@ -135,7 +135,8 @@ struct golf_sync_swingApp: App {
     @ViewBuilder
     private var appFlow: some View {
         if showOnboarding {
-            OnboardingView {
+            OnboardingView { chooseVideo in
+                router.chooseVideoOnArrival = chooseVideo
                 withAnimation {
                     showOnboarding = false
                 }

@@ -13,6 +13,12 @@ struct MainTabView: View {
         @Bindable var router = router
 
         TabView(selection: $router.selectedTab) {
+            HomeView()
+                .tabItem {
+                    Label("Compare", systemImage: "square.split.2x1.fill")
+                }
+                .tag(AppRouter.Tab.compare)
+
             RecordingView()
                 .tabItem {
                     Label("Camera", systemImage: "camera.fill")
@@ -24,12 +30,6 @@ struct MainTabView: View {
                     Label("History", systemImage: "clock.fill")
                 }
                 .tag(AppRouter.Tab.history)
-
-            HomeView()
-                .tabItem {
-                    Label("Compare", systemImage: "square.split.2x1.fill")
-                }
-                .tag(AppRouter.Tab.compare)
 
             SettingsView()
                 .tabItem {

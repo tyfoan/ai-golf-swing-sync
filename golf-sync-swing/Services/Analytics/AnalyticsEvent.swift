@@ -28,6 +28,15 @@ extension AnalyticsEvent {
     static let recordingStarted = AnalyticsEvent(name: "recording_started")
     static let swingDetected = AnalyticsEvent(name: "swing_detected")
     static let videoImported = AnalyticsEvent(name: "video_imported")
+    enum AnalysisOutcome: String { case detected, empty, skipped, failed }
+
+    static func importAnalysis(_ outcome: AnalysisOutcome) -> AnalyticsEvent {
+        AnalyticsEvent(name: "import_analysis", properties: ["outcome": outcome.rawValue])
+    }
+
+    static func impactMarked(adjusted: Bool) -> AnalyticsEvent {
+        AnalyticsEvent(name: "impact_marked", properties: ["action": adjusted ? "corrected" : "added"])
+    }
 
     // MARK: - Failure-side events
     //
@@ -81,6 +90,10 @@ extension AnalyticsEvent {
         AnalyticsEvent(name: "paywall_shown", properties: ["source": source.rawValue])
     }
 
+    static func paywallPriceShown(source: PaywallSource) -> AnalyticsEvent {
+        AnalyticsEvent(name: "paywall_price_shown", properties: ["source": source.rawValue])
+    }
+
     static func paywallDismissed(source: PaywallSource) -> AnalyticsEvent {
         AnalyticsEvent(name: "paywall_dismissed", properties: ["source": source.rawValue])
     }
@@ -90,6 +103,10 @@ extension AnalyticsEvent {
     }
 
     static let firstProComparisonPlayed = AnalyticsEvent(name: "first_pro_comparison_played")
+
+    static func ownComparisonPlayed(withPro: Bool) -> AnalyticsEvent {
+        AnalyticsEvent(name: "own_comparison_played", properties: ["comparison": withPro ? "pro" : "before_after"])
+    }
 
     static func comparisonOpened(mode: ComparisonMode) -> AnalyticsEvent {
         AnalyticsEvent(name: "comparison_opened", properties: ["mode": String(describing: mode)])

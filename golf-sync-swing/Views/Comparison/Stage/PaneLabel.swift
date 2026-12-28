@@ -13,13 +13,13 @@ struct PaneLabel: Equatable {
     let title: String
     let detail: String
 
-    init(video: SwingVideo) {
+    init(video: SwingVideo, title: String? = nil) {
         guard let pro = video.proDescriptor else {
-            title = String(localized: "You", comment: "Label on a comparison pane that shows the user's own swing")
+            self.title = title ?? String(localized: "You", comment: "Label on a comparison pane that shows the user's own swing")
             detail = video.createdAt.formatted(.dateTime.day().month(.abbreviated))
             return
         }
-        title = pro.displayName
+        self.title = pro.displayName
         detail = pro.club
     }
 

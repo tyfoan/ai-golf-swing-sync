@@ -40,6 +40,8 @@ final class VideoStorageService {
 
         try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
 
+        var verified = false
+        defer { if !verified { try? FileManager.default.removeItem(at: destinationURL) } }
         // Verify destination file size matches
         let destAttributes = try FileManager.default.attributesOfItem(atPath: destinationURL.path)
         let destSize = destAttributes[.size] as? Int64 ?? 0
@@ -53,6 +55,7 @@ final class VideoStorageService {
             )
         }
 
+        verified = true
         return destinationURL
     }
 

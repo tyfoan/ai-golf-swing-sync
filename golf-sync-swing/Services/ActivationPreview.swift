@@ -11,6 +11,12 @@ enum ActivationPreview {
         #endif
     }
 
+    static var allowsLiveServices: Bool {
+        guard !isEnabled else { return false }
+        let process = ProcessInfo.processInfo
+        return AppDiagnostics.permitted(arguments: process.arguments, environment: process.environment)
+    }
+
     #if DEBUG
     static func seed(in container: ModelContainer) throws {
         guard isEnabled else { return }

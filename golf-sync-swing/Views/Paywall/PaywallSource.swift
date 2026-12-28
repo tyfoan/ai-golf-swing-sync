@@ -10,5 +10,6 @@ import Foundation
 
 enum PaywallSource: String {
     case featureGate
+    case additionalVideo
     case settings
 }

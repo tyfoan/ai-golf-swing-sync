@@ -35,6 +35,7 @@ struct CustomPaywallView: View {
             PaywallCloseButton(isWorking: isWorking, onClose: close)
             PaywallToast(toast: toast)
         }
+        .coordinateSpace(name: "paywall")
         .task {
             Analytics.shared.track(.paywallShown(source: source))
             await viewModel.loadOffering()

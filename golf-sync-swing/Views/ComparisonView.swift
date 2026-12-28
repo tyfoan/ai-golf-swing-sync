@@ -10,14 +10,15 @@
 import SwiftUI
 
 struct ComparisonView: View {
-    let video1: SwingVideo
-    let video2: SwingVideo
-    let swing1: SwingTimeRange
-    let swing2: SwingTimeRange
+    let pair: ComparisonPair
+    private var video1: SwingVideo { pair.first.video }
+    private var video2: SwingVideo { pair.second.video }
+    private var swing1: SwingTimeRange { pair.first.range }
+    private var swing2: SwingTimeRange { pair.second.range }
 
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ComparisonViewModel?
-    @State private var recordedPlayback = false
+    @State private var editing: ComparisonSwing?
     @State private var showExportSheet = false
     @State private var showPaywall = false
     @Environment(\.scenePhase) private var scenePhase
@@ -41,13 +42,18 @@ struct ComparisonView: View {
         // comparison screen came back permanently black. The time observer is released in
         // `ComparisonViewModel.deinit`, which is the correct place for it.
         .onDisappear { viewModel?.pause() }
-        .onChange(of: viewModel?.currentTime) { _, time in
-            guard !recordedPlayback, let time, time > 0, viewModel?.buildError == nil else { return }
-            recordedPlayback = true
+        .onChange(of: viewModel?.hasPlayed) { _, played in
+            guard played == true else { return }
             FirstComparisonAccess().recordPlayback(video1, video2)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { viewModel?.pause() }
+        }
+        .sheet(item: $editing) { swing in
+            ImpactEditor(video: swing.video, marker: swing.marker) { _ in
+                editing = nil
+                viewModel?.realign(first: swing1, second: swing2)
+            } onCancel: { editing = nil }
         }
         .sheet(isPresented: $showExportSheet, onDismiss: { viewModel?.reclaimAfterExport() }) { exportSheet }
         .fullScreenCover(isPresented: $showPaywall) {
@@ -71,6 +77,10 @@ private extension ComparisonView {
                 onExport: presentExport
             )
             stageArea(viewModel: viewModel)
+            ImpactCorrectionBar(pair: pair, swapped: viewModel.isSwapped) { swing in
+                viewModel.pause()
+                editing = swing
+            }
             ComparisonControlsPanel(viewModel: viewModel)
                 .disabled(viewModel.buildError != nil)
         }
@@ -102,8 +112,11 @@ private extension ComparisonView {
     }
 
     var paneLabels: [PaneLabel] {
-        [PaneLabel(video: video1), PaneLabel(video: video2)]
+        guard pair.isPersonalPair else { return [PaneLabel(video: video1), PaneLabel(video: video2)] }
+        return [PaneLabel(video: video1, title: String(localized: "Before")),
+                PaneLabel(video: video2, title: String(localized: "After"))]
     }
+
 }
 
 // MARK: - Actions
