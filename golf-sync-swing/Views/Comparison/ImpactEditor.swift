@@ -12,10 +12,10 @@ struct ImpactEditor: View {
     @Environment(\.modelContext) private var context
     @State private var time: TimeInterval
     @State private var preview: UIImage?
-    @State private var ready = false
+    @State private var previewTime: TimeInterval?
     @State private var saveFailed = false
     @State private var frameFailed = false
-    @State private var generator: AVAssetImageGenerator?
+    @State private var requests: AsyncStream<TimeInterval>.Continuation?
 
     init(video: SwingVideo, marker: SwingMarker?, onSave: @escaping (ComparisonSwing) -> Void,
          onCancel: @escaping () -> Void) {
@@ -40,15 +40,14 @@ struct ImpactEditor: View {
                     .frame(maxWidth: .infinity, minHeight: 40)
             }
             .buttonStyle(.borderedProminent)
-            .disabled(!ready)
+            .disabled(previewTime != time)
             .accessibilityIdentifier("impact.confirm")
         }
         .padding()
         .tint(.fairwayGreen)
         .background(StageBackdrop())
         .preferredColorScheme(.light)
-        .task(id: time) { await showFrame(at: time) }
-        .onDisappear { generator?.cancelAllCGImageGeneration() }
+        .task { await renderFrames() }
         .alert("Couldn’t save the impact. Try again.", isPresented: $saveFailed) {
             Button("OK") {}
         }
@@ -97,23 +96,35 @@ struct ImpactEditor: View {
                 }
             }
         }
-        .onChange(of: time) { ready = false }
+        .onChange(of: time) { _, value in requests?.yield(value) }
     }
 
-    private func showFrame(at requestedTime: Double) async {
-        let reader = generator ?? makeGenerator()
-        generator = reader
+    // Cancelling a Swift task per drag tick doesn't stop the decoder immediately.
+    // Decode one exact frame at a time and keep only the latest pending position.
+    private func renderFrames() async {
+        let (times, input) = AsyncStream<TimeInterval>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        requests = input
+        input.yield(time)
+        let reader = makeGenerator()
+        defer { input.finish() }
+        for await requested in times {
+            guard !Task.isCancelled else { break }
+            await showFrame(at: requested, using: reader)
+        }
+    }
+
+    private func showFrame(at requestedTime: TimeInterval, using reader: AVAssetImageGenerator) async {
         do {
             let at = CMTime(seconds: requestedTime, preferredTimescale: 60_000)
             let (image, _) = try await reader.image(at: at)
             guard !Task.isCancelled, time == requestedTime else { return }
             preview = UIImage(cgImage: image)
             frameFailed = false
-            ready = true
+            previewTime = requestedTime
         } catch {
             guard !Task.isCancelled, time == requestedTime else { return }
             frameFailed = true
-            ready = false
+            previewTime = nil
         }
     }
 

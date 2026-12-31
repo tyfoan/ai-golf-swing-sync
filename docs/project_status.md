@@ -2,7 +2,7 @@
 
 > Current progress for Golf Sync Swing
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-31
 
 ---
 
@@ -13,6 +13,12 @@
 **Current Focus**: At least 10 of the next 30 new users should play a comparison of their own video. See the [experiment](superpowers/specs/2026-12-28-first-swing-design.md) and [pending measurement definitions](../funnels/registry.yaml). Do not apply these definitions to the already-uploaded build 1.3.6 (1).
 
 ---
+
+## First comparison check
+
+Run `scripts/test-activation` with Xcode, the iOS 26.1 simulator runtime and `jq`. To keep the Xcode result and screenshots, pass a new path, e.g. `scripts/test-activation /tmp/FirstSwing.xcresult`. The script creates an empty iPhone 17, adds only the bundled Minjee Lee video to Photos and deletes that simulator on exit. The test skips on ordinary devices; the script treats a skip as a failure.
+
+The Release test uses the real picker, storage, mark editor, matching and player, without preview data or live SDK traffic. It checks that the elapsed timer moves with Charley Hull, relaunches, verifies the first-video allowance was used and replays from History without a second angle prompt or paywall. For a manual mark it also steps to the fixture’s contact frame (3.51 s) after dragging the slider and checks that History restores it. Vision body-pose weights were unavailable on the simulator, so this run exercises manual marking. Check automatic impact accuracy on a phone and measure the 10/30 goal with actual users.
 
 ## Milestone Progress
 

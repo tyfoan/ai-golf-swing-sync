@@ -1,0 +1,37 @@
+#!/bin/bash
+# Exercise real Photos on a new, empty simulator. Never use a booted personal device.
+set -euo pipefail
+if (( $# > 1 )); then echo "Usage: $0 [output.xcresult]" >&2; exit 2; fi
+if [[ -n "${1:-}" && "$1" != /* ]]; then set -- "$PWD/$1"; fi
+command -v jq >/dev/null || { echo "Install jq to validate the test result." >&2; exit 1; }
+cd "$(dirname "$0")/.."
+runtime="com.apple.CoreSimulator.SimRuntime.iOS-26-1"
+name="GolfActivation-$(uuidgen)"
+fixture="$PWD/golf-sync-swing/Resources/ProSwings/minjee-lee-driver.mp4"
+test -f "$fixture"
+work=$(mktemp -d "${TMPDIR:-/tmp}/golf-activation.XXXXXX")
+udid=""
+cleanup() {
+  if [[ -n "$udid" ]]; then
+    xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
+    xcrun simctl delete "$udid"
+  fi
+  rm -rf -- "$work"
+}
+trap cleanup EXIT
+udid=$(xcrun simctl create "$name" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$runtime")
+echo "Testing on $name ($udid)"
+xcrun simctl bootstatus "$udid" -b
+xcrun simctl addmedia "$udid" "$fixture"
+
+result=${1:-"$work/Activation.xcresult"}
+args=(-project golf-sync-swing.xcodeproj -scheme Activation)
+if [[ -n "${GOLF_DERIVED_DATA:-}" ]]; then args+=(-derivedDataPath "$GOLF_DERIVED_DATA"); fi
+xcodebuild test "${args[@]}" \
+  -configuration Release -destination "platform=iOS Simulator,id=$udid" \
+  -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -parallel-testing-enabled NO \
+  -only-testing:golf-sync-swingUITests/ActivationJourneyTests \
+  -resultBundlePath "$result" -quiet
+xcrun xcresulttool get test-results summary --path "$result" | \
+  jq -e 'select(.result == "Passed" and .passedTests == 1 and .skippedTests == 0) |
+         {result, passedTests, skippedTests, failedTests}'
