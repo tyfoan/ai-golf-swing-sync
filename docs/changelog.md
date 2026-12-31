@@ -8,6 +8,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### 2026-12-31 — Impact scrubbing
+
+- Fixed a failure in 1.3.6 (2) where dragging the contact slider on a valid import could show “Video file unavailable” and block Compare. Preview requests now decode serially, discarding superseded positions. Compare and Save require a frame for the selected time.
+- Added a [clean-install Release check](project_status.md#first-comparison-check) for importing from Photos, marking impact, seeing both swings play and replaying the free comparison from History.
+
 ### 2026-12-28 — First comparison
 
 - Choose a video directly from the welcome page, Compare or History. No camera permission is needed for Photos. Detection uses the camera pipeline; missed or incorrect impact times can be marked frame by frame and saved.
